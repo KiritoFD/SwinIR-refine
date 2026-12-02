@@ -26,8 +26,18 @@ third_party/
 .tmp_remote/
 .tmp_remote_logs/
 
+# scratch output from the optics S0-S2 pipeline (masks, calibration jsons,
+# docx text extraction). Regenerate with scripts/server/optics/run_s0_s2.sh.
+.tmp_calib/
+.tmp_diag/
+.tmp_doc.txt
+
 # unrelated nested repo (OS course lab PDF)
 OS-lab/
 
 # stray helper chat transcript
 916.md
+
+# editor-local settings
+.vscode/
+.tmp_sync.sh

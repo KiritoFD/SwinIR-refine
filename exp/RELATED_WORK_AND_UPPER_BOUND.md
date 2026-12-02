@@ -1,209 +1,90 @@
-# Related Work and the Empirical Upper Bound of RealSR
+# 相关工作与 RealSR 经验参考带
 
-*A companion to `FINAL_REPORT.md`. This section situates our model in the
-Real-world SISR literature and, from first principles plus training-free
-measurement, establishes the finite PSNR/SSIM ceiling of the RealSR (V3)
-benchmark.*
+> **口径说明（2026-11）**：本文是 [`RealSR_实验报告.md`](../RealSR_实验报告.md) 第二章的扩展阅读，不维护另一套“冠军数字”。当前综合交付工作点为 Base-64 + 标准核 WD-DCP + TTA：**PSNR-Y 34.4632 / SSIM-Y 0.9284 / MUSIQ 55.44 / MANIQA 0.3470**。Scale-96 的 34.5419 dB 是跨预算、跨条件输入的更高读数参考，不是纯容量消融。
 
-**Ours (×2, official `Test.m`, Limited-range Y, no shave, 100 pairs):**
-**PSNR-Y 34.41 · SSIM 0.9285 · MUSIQ 55.96 · MANIQA 0.3534** (18.7M-param stride-1
-U-Net + BSRGAN pretrain + wavelet-HF loss λ8 + shift-ensemble + Muon 5e-3 + TTA).
+## 1. 相关工作与可比性边界
 
----
+RealSR（Cai et al., ICCV 2019）通过 Canon 5D3 / Nikon D810 双焦实拍构造真实 LR/HR 配对。其退化同时包含非平稳模糊、传感器噪声和残余错位，因此跨论文数字不能直接横比。
 
-## 1. The RealSR benchmark and the honest-protocol problem
+本项目把方法放在三条相关线索中理解：
 
-RealSR (Cai et al., *Toward Real-World Single Image Super-Resolution: A New
-Benchmark and a New Model*, **ICCV 2019**) is built by zooming a real DSLR
-(Canon 5D3 / Nikon D810) between a short-focal LR capture and a long-focal HR
-capture of the same scene, then registering the pair. Because degradations are
-genuine (non-uniform blur + sensor noise + residual misalignment), it is far
-harder than bicubic benchmarks and its numbers are **not transferable across
-papers**.
+- **判别式真实超分**：LP-KPN、CDC，以及在本数据上重训的 EDSR/RCAN/RDN/SwinIR 等。可比结论只来自相同数据划分、预处理和推理协议的本地重训阶梯。
+- **退化先验与预训练**：BSRGAN 等先验用于初始化；预训练收益必须与微调预算一起报告，不能把“使用预训练”与“从头训练”当作无条件可比。
+- **生成式与感知质量**：flow/扩散方法可能提供更真实的纹理，但像素对齐、数据规模和推理成本都会影响 PSNR/MSE。我们的 flow 负面结果只否定当前 390 对规模、预算和实现下的具体配方。
 
-**Protocol caveat (critical for any comparison).** Reported RealSR PSNR varies by:
-(i) **Y vs full-range RGB** (Y is typically **0.4–0.8 dB lower**);
-(ii) **border shave** (shave=4 removes high-error edges → higher PSNR);
-(iii) **how many / which of the 100 test pairs** are used; and
-(iv) **Protocol A vs B** — whether the model was *trained on the RealSR train
-split* (comparable) or ships official *blind / generative weights* that never
-saw RealSR (e.g. Real-ESRGAN, SwinIR-real, BSRGAN) and are tuned for perceptual
-not paired-PSNR quality (not comparable on this metric).
-We report under the strictest convention (Limited-range Y, **no shave**, all 100
-pairs). This is exactly the mismatch highlighted by Zhou et al., *Updating the
-Evaluation of Super-Resolution*, **CVPR 2021**. **Every external number below is
-therefore given as a regime, not a point we compare ours to line-for-line.**
+**A-strict 主协议**：100 对官方测试集，BT.601 limited-range Y（16–235）、RGB uint8、`modcrop4`、PSNR 全图 `shave=0`、当前 SSIM 实现 `crop=5`、tile=64 / pad=16。`ssim_rgb` 是 RGB 三通道 SSIM 取均值后的灰度 SSIM，不是全通道联合 SSIM。外部论文若使用不同范围、裁边、子集或预训练设置，只能作为背景区间，不能逐点排名。
 
-### 1.1 Discriminative real-SR lineage on RealSR (Protocol A, ×2 regime)
+## 2. 同协议阶梯：当前能支持的结论
 
-| Method | Venue | Mechanism | ×2 PSNR-Y (reported, protocol varies) |
-|---|---|---|---|
-| LP-KPN | ICCV 2019 | per-pixel Laplacian-pyramid kernel prediction | ~33.5–34 (paper reports mainly ×4) |
-| CDC | ECCV 2020 | component divide-and-conquer, adaptive kernels | ~33.9–34.1 |
-| (SwinIR / HAT-class backbones retrained on RealSR) | 2021–2023 | Transformer / larger kernels | ~34.1–34.4 (large models, 10–25M+ params) |
+| 配置 | PSNR-Y | SSIM-Y | MUSIQ | MANIQA | 说明 |
+|---|---:|---:|---:|---:|---|
+| Bicubic | 31.7335 | 0.8876 | 39.40 | 0.2782 | 地板 |
+| SwinIR-classical + TTA | 34.0241 | 0.9230 | 54.57 | 0.3387 | 官方基线阶梯中最佳单次基线 |
+| `unet_ctrl` + TTA | 34.1664 | 0.9253 | 54.91 | 0.3415 | 同配方骨干对照 |
+| Base-64 raw | 34.3096 | 0.9277 | 56.02 | 0.3534 | 预训练 + 小波 + Muon + Shift |
+| Base-64 + TTA | 34.4063 | 0.9285 | 55.96 | 0.3533 | 显著性比较的工作点 |
+| **Base-64 + 标准核 WD-DCP + TTA** | **34.4632** | **0.9284** | **55.44** | **0.3470** | **综合交付工作点** |
+| Scale-96 + WD-DCP + TTA | 34.5419 | 0.9294 | 55.52 | 0.3482 | 更高预算与光学条件输入 |
 
-*[Protocol note: the ×2 RealSR figures above are approximate ranges from the
-literature; individual papers differ in shave/Y-RGB/test-subset. We deliberately
-do **not** place our 34.41 next to a single specific paper's number, because that
-would be an apples-to-oranges comparison. What is defensible is our
-same-protocol ladder in §1.2.]*
+Base-64 + TTA 相对 SwinIR-classical + TTA 的平均增益为 **+0.3821 dB**，100 对中 87 胜、0 负、无平局；符号检验 **p=1.3e-14**，配对 t=**+10.33**。最终 Base-64 配置对 SwinIR 的 **+0.4390 dB** 只有配对均值，不能沿用 87/100 或 p 值。Scale-96 相对最终 Base-64 的 **+0.0787 dB** 同样不能解释为纯容量收益。
 
-**Reading our result against this:** our **34.41 dB at 18.7M** sits at or above
-the top of the reported discriminative band while using an order of magnitude
-less machinery than SwinIR/HAT-class backbones (which spend their capacity on a
-lossy stride-2 stem and full-attention blocks we measured as wasteful for SR —
-`FINAL_REPORT` §4). The gain is architectural discipline (stride-1 phase
-fidelity), a targeted orthogonal-frequency regularizer, and a better optimizer —
-not scale.
+## 3. 三墙诊断：解释误差量级，不宣称硬上界
 
-### 1.2 Our same-protocol ladder (the defensible comparison)
+确定性、免训练探针把测试真值的误差敏感性近似分解为：
 
-| Model | Y (PSNR) | SSIM | MUSIQ | MANIQA | Params | Protocol A, strict Y/no-shave |
-|---|---|---|---|---|---|---|
-| bicubic | 31.73 | 0.8876 | 39.40 | 0.278 | — | floor |
-| SwinIR-light (re-trained) | 32.88 | 0.9026 | 45.43 | 0.302 | 0.61M | yes |
-| SwinIR-largeish (re-trained) | 32.97 | 0.9058 | 46.79 | 0.305 | 3.96M | yes |
-| E11 Mod-SwinIR (Align-L1) | 33.47 | 0.9143 | 49.15 | 0.309 | 4.05M | yes |
-| s1_b64 anchor (AdamW, zero-pretrain) | 34.11 | 0.9246 | 55.22 | 0.342 | 18.67M | yes |
-| **Ours (final, TTA)** | **34.41** | **0.9285** | **55.96** | **0.3534** | 18.67M | yes |
+\[
+\mathrm{MSE}_{\mathrm{total}} pprox E_{\mathrm{null}} + E_{\mathrm{noise}} + E_{\mathrm{align}}.
+\]
 
-vs the strongest re-trained Transformer baseline (SwinIR-largeish): **+1.44 dB,
-+0.023 SSIM, +9.2 MUSIQ, +0.048 MANIQA** — every metric, same protocol.
+- `E_null`：LR 未携带高于其奈奎斯特频率的信息。×2 理想带限参考为 **40.65 dB**。
+- `E_noise`：Donoho 小波 MAD 估计 `σ≈0.90/255`，对应噪底约 **49.05 dB**，不是绑定项。
+- `E_align`：对 GT 施加亚像素傅里叶相移，测量 PSNR 对错位的敏感性。
 
----
+| 模拟位移 | 0.2 px | 0.3 px | 0.5 px | 1.0 px |
+|---|---:|---:|---:|---:|
+| PSNR-Y | 41.11 | 37.69 | 33.41 | 27.94 |
 
-## 2. Why PSNR cannot go much higher: three physical walls
+将三项按相对 MSE 合成，得到给定假设下的参考带：
 
-MSE against a real zoom-captured HR is bounded below by three *irreducible*
-terms, `MSE_total = E_null + E_noise + E_align`. Each has a foundational
-reference; we also **measure** each on RealSR Test with a **training-free,
-deterministic** probe (`diffusion/oracle.py`, no model, no test-set fitting), so
-the ceiling is a property of the data, not of any network.
+| 尺度 | 带限 + 噪声 | 再加入 0.3 px | 再加入 0.4 px | 当前最好实测 |
+|---|---:|---:|---:|---:|
+| ×2 | 40.1 dB | 35.7 dB | 34.4 dB | Base-64 34.46 dB |
+| ×3 | 34.4 dB | 约 32.0 dB | — | 31.13 dB |
+| ×4 | 31.2 dB | 约 29.5 dB | — | 29.51 dB |
 
-**(Why NOT an overfit-to-test experiment.)** Training a big net on the test set
-is an invalid ceiling: it memorises the GT's own noise and misregistration, so
-its PSNR can exceed the physical limit — it measures model capacity, not data
-information, and leaks the test set. We use closed-form decompositions instead.
+**34.4–35.7 dB 是所设退化条件下的经验参考带，不是严格数学上界。** Base-64 落在该带内，只说明保真误差与所设配准/带宽量级一致；不能推出“剩余误差全部是物理不可约”，也不能证明继续改进模型、预处理或退化建模一定无效。一阶 MSE 相加忽略了交叉项与真实退化的非可辨识性，因此只能用于误差诊断和跨尺度对照。
 
-### Wall 1 — Registration penalty (`E_align`), the binding one
-*Baker & Kanade, "Limits on Super-Resolution and How to Break Them," IEEE TPAMI
-2002* (DOI 10.1109/TPAMI.2002.1033210) — reconstruction constraints carry less
-information as magnification grows; and *Robinson & Milanfar, "Fundamental
-Performance Limits in Image Registration," IEEE TIP 2004* + *"Statistical
-Performance Analysis of Super-Resolution," IEEE TIP 2006* — Cramér-Rao bounds on
-how well any estimator can align/reconstruct from misregistered samples.
-**Measured** (sub-pixel band-limited shift of the GT against itself, official Y):
+## 4. 频谱与几何证据
 
-| residual misregistration | 0.2 px | 0.3 px | 0.5 px | 1.0 px |
-|---|---|---|---|---|
-| PSNR-Y | 41.11 | **37.69** | **33.41** | 27.94 |
-| SSIM | 0.991 | 0.981 | 0.952 | 0.850 |
+A0 频谱诊断显示，中间倍频程能量比均不低于约 1.007，缺口集中在 `1/4–1/2` 倍频程，能量比仅 **0.436**；最佳全局线性增益 `a*=0.86<1`。这否定了“只要整体再锐一点就能解决”的简单诊断，但不排除其他非线性高频重建方式。
 
-A real bi-lens zoom pair retains ~0.2–0.5 px of local, non-rigid misalignment
-even after SIFT/RANSAC registration. PSNR is *doubly* punished by a shift (wrong
-at both the source and destination pixel), so this term alone caps per-pair PSNR
-to the **mid-30s dB**.
+E0 几何诊断在校准估计器精度（RMSE≈0.018 px）后，测得 4×4 网格局部残差约 **0.23–0.28 px**，8×8 网格约 **0.47–0.48 px**。这支持局部、非平滑斑块残差的存在；局部插值仅改善约 10–14%，尚未证明稠密配准一定可解。
 
-### Wall 2 — Band-limit / null space (`E_null`)
-Nyquist: the ×2 LR carries only frequencies up to ½ Nyquist; everything above was
-physically destroyed and must be *guessed*.
-**Measured** (ideal low-pass of the GT to the LR-representable band, official Y):
-**×2: 40.65 dB (SSIM 0.979)** at ½·Nyquist; **×3: 34.55 dB (SSIM 0.921)** at ⅓·Nyquist; **×4: 31.27 dB (SSIM 0.854)** at ¼·Nyquist. (Identity/1.0·Nyquist reads 56.99 dB, confirming the FFT probe itself adds negligible error.) Band-limiting tightens sharply with scale — the dominant reason ×3/×4 absolute PSNR is far lower.
+## 5. 感知—失真：不要把负面生成实验讲成完整理论验证
 
-### Wall 3 — Aleatoric sensor noise (`E_noise`)
-*Chatterjee & Milanfar, "Is Denoising Dead?," IEEE TIP 2010* — every restoration
-has a variance-limited floor; a perfect model reproduces the clean scene but
-never the GT's instantaneous photon/dark-current noise.
-**Measured** with a **training-free Donoho wavelet-MAD** noise estimate (scale-
-invariant, same GTs): **σ̂ ≈ 0.90** (0–255 code units) → **PSNR ceiling ≈ 49.0 dB**
-for every scale.
-*This corrects a common claim of an "≈38–40 dB noise floor": on RealSR's HR the
-sensor noise is small (σ≈0.9/255), so noise is **not** the binding wall —
-registration and band-limit are.*
+Blau & Michaeli 的感知—失真权衡说明 MSE 最优估计倾向条件均值/中位数，感知质量往往需要注入方差。本项目确实观察到 WD-DCP 提高 PSNR 时 MUSIQ/MANIQA 下降：
 
-### Composite ceiling
-Adding the measured floors as relative-MSE (`a = 10^(−PSNR/10)`), by scale:
+- Base-64 单次前向：PSNR 34.3096→34.3800，DISTS 0.1162→0.1135，NIQE 6.7289→6.6309；但 MUSIQ 56.02→55.51，MANIQA 0.3534→0.3472。
+- 标准核 WD-DCP + TTA：PSNR 34.4632，NIQE 6.6719，MUSIQ 55.44，MANIQA 0.3470。raw→最终的多指标变化是 WD-DCP 与 TTA 的组合效果。
 
-| combination | ×2 | ×3 | ×4 |
-|---|---|---|---|
-| band-limit + noise (excl. registration) | **40.1** | **34.4** | **31.2** |
-| + 0.3 px residual registration | 35.7 | ~32 | ~29.5 |
-| + 0.4 px | ≈ 34.4 | — | — |
+这些结果支持“存在可观测的保真—感知权衡”，但不构成 Blau–Michaeli 定理的完整实验验证。当前 latent/pixel flow 臂在 390 对规模下同时损失保真与感知分，说明本实现没有找到有效前沿；下一步应围绕对齐高频、数据规模和可控生成做小规模可检验实验，而不是直接宣称“只剩感知轴”。
 
-**Conclusion (per scale).**
-- **×2**: registration-limited empirical ceiling **≈ 34.4–35.7 dB / SSIM ≈ 0.94–0.95**. Our delivered **34.41 / 0.9285** sits inside it — fidelity error is essentially exhausted; the residual is physical.
-- **×3**: band-limit alone caps at 34.4 dB; our current ×3 runs were **zero-pretrain, lightly tuned** (best 31.13), so ×3 still has real headroom toward its (lower) ceiling if given the full recipe — a genuine next step, not a hard cap.
-- **×4**: band-limit caps at 31.2 dB; our 29.51 is within ~1.7 dB of it (registration would lower the ceiling further → we are near it).
+## 6. 结论边界
 
-This is why PSNR at ×2 cannot go much higher, while ×3/×4 (looser, under-tuned here) remain improvable on the fidelity axis.
+1. 可支持：stride-1 骨干在同配方对照下有贡献；小波、Muon、Shift、TTA 与 WD-DCP 各自有可定位的对照证据；Base-64 在同协议阶梯中优于重训基线。
+2. 不可支持：四指标全面碾压所有重训基线；WD-DCP 提升所有感知指标；Scale-96 的优势来自容量；34.4–35.7 dB 是硬上界；所有生成式路线都无效。
+3. 下一步：×3/×4 完整配方与尺度自适应损失、多种子容量/机制消融、可追溯的感知评估，以及验证局部非平滑配准残差的 E1 类实验。
 
----
+## 参考文献（背景）
 
-## 3. The perception–distortion tradeoff, reproduced in-house
-
-*Blau & Michaeli, "The Perception-Distortion Tradeoff," CVPR 2018* (DOI
-10.1109/CVPR.2018.00652), extended to rate–distortion–perception (2019):
-distortion (PSNR/MSE) and perceptual quality are provably at odds on a convex
-boundary — perfect perceptual quality requires injecting variance, which strictly
-increases MSE, and the MSE-optimal estimator is the (blurry) conditional mean.
-
-Our own 2×2 diffusion study (`FINAL_REPORT` §3) is a clean **cross-validation**
-of the theorem on this exact dataset (all models Protocol A, same test set):
-
-| arm | PSNR-Y | SSIM | MUSIQ | MANIQA |
-|---|---|---|---|---|
-| regression U-Net (ours, stride-1) | **34.41** | **0.9285** | 55.96 | 0.3534 |
-| latent rectified-flow (generative) | 28.36 | 0.7901 | 50.12 | 0.2236 |
-
-Pushing the generative arm to inject realistic high-frequency costs **6 dB of
-PSNR** and *still* loses on the no-reference perceptual metrics at this data
-scale (390 pairs) — because the injected high frequencies are not the *aligned*
-high frequencies of the GT (Wall 1) and the model cannot learn the true
-conditional distribution from so few pairs. This is exactly the tradeoff: neither
-"more fidelity" nor "more realism" is free, and on RealSR the fidelity frontier
-is capped by physics (§2), while the realism frontier is capped by data volume.
-
----
-
-## 4. Takeaways
-
-1. **Discriminative peak, same protocol.** At 18.7M params our stride-1 U-Net +
-   wavelet-HF(+shift) + Muon + pretrain + TTA reaches **34.41 dB / 0.9285 SSIM**,
-   at/above the reported discriminative real-SR band and **+1.44 dB / +9.2 MUSIQ
-   / +0.048 MANIQA** over a re-trained SwinIR under identical strict evaluation.
-2. **PSNR is physics-capped, not model-capped.** A training-free decomposition
-   shows the ceiling is registration-dominated at **≈ 34.4–35.7 dB**; we are
-   inside it. Chasing PSNR further means regressing toward the conditional mean
-   (sacrificing perception), per Blau–Michaeli.
-3. **The way forward is perceptual.** With fidelity at its ceiling, real gains
-   live on the MUSIQ/LPIPS/FID axis — and generative methods there are gated by
-   the 390-pair data budget, not by our architecture.
-
----
-
-## References
-
-1. Cai et al. *Toward Real-World Single Image Super-Resolution: A New Benchmark
-   and a New Model (RealSR / LP-KPN).* ICCV 2019.
-2. Wei et al. *Component Divide-and-Conquer for Real-World Image Super-Resolution
-   (CDC / DRealSR).* ECCV 2020.
-3. Liang et al. *SwinIR: Image Restoration Using Swin Transformer.* ICCV 2021
-   (Workshop on Challenges and Future Directions for Low-Level Vision).
+1. Cai et al. *Toward Real-World Single Image Super-Resolution: A New Benchmark and a New Model.* ICCV 2019.
+2. Wei et al. *Component Divide-and-Conquer for Real-World Image Super-Resolution.* ECCV 2020.
+3. Liang et al. *SwinIR: Image Restoration Using Swin Transformer.* ICCV 2021 Workshop.
 4. Zhou et al. *Updating the Evaluation of Super-Resolution.* CVPR 2021.
-5. Baker & Kanade. *Limits on Super-Resolution and How to Break Them.* IEEE
-   TPAMI 2002. DOI 10.1109/TPAMI.2002.1033210.
-6. Robinson & Milanfar. *Fundamental Performance Limits in Image Registration.*
-   IEEE TIP 2004.
-7. Robinson & Milanfar. *Statistical Performance Analysis of Super-Resolution.*
-   IEEE TIP 2006.
+5. Baker & Kanade. *Limits on Super-Resolution and How to Break Them.* IEEE TPAMI 2002.
+6. Robinson & Milanfar. *Fundamental Performance Limits in Image Registration.* IEEE TIP 2004.
+7. Robinson & Milanfar. *Statistical Performance Analysis of Super-Resolution.* IEEE TIP 2006.
 8. Chatterjee & Milanfar. *Is Denoising Dead?* IEEE TIP 2010.
 9. Blau & Michaeli. *The Perception-Distortion Tradeoff.* CVPR 2018.
-   DOI 10.1109/CVPR.2018.00652.
-10. Blau & Michaeli. *Rethinking Lossy Compression: The Rate-Distortion-Perception
-    Tradeoff.* ICML 2019.
-11. Donoho & Johnstone. *Ideal Spatial Adaptation by Wavelet Shrinkage.* (MAD
-    noise-estimation basis), Biometrika 1994.
-
-*In-house: our full experiment log, per-run configs, and the training-free upper
-bound tooling live in `exp/FINAL_REPORT.md` (appendices D/E/F) and
-`diffusion/oracle.py`.*
+10. Blau & Michaeli. *Rethinking Lossy Compression: The Rate-Distortion-Perception Tradeoff.* ICML 2019.
+11. Donoho & Johnstone. *Ideal Spatial Adaptation by Wavelet Shrinkage.* Biometrika 1994.

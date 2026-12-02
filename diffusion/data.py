@@ -210,7 +210,16 @@ class RealSRCropDataset(Dataset):
         def to_t(a: np.ndarray) -> torch.Tensor:
             return torch.from_numpy(np.ascontiguousarray(a)).permute(2, 0, 1).float() / 255.0
 
-        out = {"lr": to_t(lr), "hr": to_t(hr), "scale": sc}
+        out = {"lr": to_t(lr), "hr": to_t(hr), "scale": sc,
+               # Where this sample came from and how it was augmented.  The
+               # reliability masks in --mask-dir are stored per FULL image at HR
+               # resolution, so a random 64px crop cannot look its mask up
+               # without knowing (top, left, patch, scale) and the flips it
+               # suffered.  Without this the loader has a filename and nothing
+               # else, which is why C1 crashed on its first step.
+               "name": Path(lr_path).name,
+               "crop": torch.tensor([top, left, ps, sc], dtype=torch.long),
+               "aug": torch.tensor([fliph, flipv, rot], dtype=torch.long)}
         if self.coord:
             ch, cw = hr.shape[:2]
             # crop-local flips/rot90 must move the coordinate labels together

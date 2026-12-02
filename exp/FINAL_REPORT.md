@@ -1,4 +1,6 @@
-# RealSR 真实超分 —— 实验日志（全记录 · 定稿）
+# RealSR 真实超分 —— 实验日志（历史阶段记录）
+
+> **历史文档提示（2026-11）**：本文件保留 2026-09 阶段的原始判断，不再作为现行结论来源；其中的 34.41 dB、“硬上限”“容量不是瓶颈”等表述已被后续实验收窄。现行主线、数字与边界请查看 [`RealSR_实验报告.md`](../RealSR_实验报告.md)、[`RESULT_LEDGER.md`](../docs/results/RESULT_LEDGER.md) 和 [`RELATED_WORK_AND_UPPER_BOUND.md`](RELATED_WORK_AND_UPPER_BOUND.md)。
 
 > 本文件是项目 2026-09-10 → 09-26 的**编年体实验日志**：每一次训练/评估记其**假设、关键配置、结果、判定**，含正负结果与踩坑。分项细节散见于同目录其它 md，此处为单一权威全记录。
 > **相关工作与数据集经验上限（文献 + 免训练三墙实测）见 `RELATED_WORK_AND_UPPER_BOUND.md`。**

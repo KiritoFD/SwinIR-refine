@@ -17,6 +17,12 @@
 | 8 | [`../exp/METRIC_SUITE_AND_DCP.md`](../exp/METRIC_SUITE_AND_DCP.md) | 八维评测体系 + WD-DCP 的完整推导与证明 |
 | 9 | [`../exp/DCP_RESULTS.md`](../exp/DCP_RESULTS.md) | DCP 步长/核参扫描专报 |
 | 10 | [`../exp/RELATED_WORK_AND_UPPER_BOUND.md`](../exp/RELATED_WORK_AND_UPPER_BOUND.md) | 相关工作引用 + 三墙上限的测量方法 |
+| 11 | [`PLAN_OPTICS.md`](PLAN_OPTICS.md) | 光学先验与可控生成：三个 P0 修复、D0→D3 标定阶梯、三层掩码。**含负面结论**：本数据的 PSF 场依赖不可辨识 |
+| 12 | [`results/S3_OPTICS_RESULTS.md`](results/S3_OPTICS_RESULTS.md) | S3 消融实测：R0 闸门、C1/C2 配对检验、S1/S2 诊断。**含负面结论**：C1 零效应、C2 不显著 |
+| 13 | [`PLAN_PERCEPTUAL.md`](PLAN_PERCEPTUAL.md) | 感知优先的下一阶段：E0 几何诊断（阳性）、E1a 跨种子（C1 撤回）、MANIQA 降级、固定保真预算验收 |
+| 14 | [`results/A0_SPECTRAL.md`](results/A0_SPECTRAL.md) | A0 频谱诊断：缺口集中在最高倍频程与**纹理区**，平坦区高频是噪声（应删）→ 门控有经验依据 |
+| 15 | [`results/A05_WAVELET.md`](results/A05_WAVELET.md) | A0.5 强制对照：**一个标量拿到 MUSIQ +1.09**（目标本是 +1.0）而 texHH 相关不动 → MUSIQ 不能当判据 |
+| 16 | [`results/A1A2_TEACHER.md`](results/A1A2_TEACHER.md) | A1/A2：RealESRGAN 实测与逐 patch oracle。**结论：oracle 仅 +0.069 dB / 3.9% patch → 不训 Refiner**；DISTS 收益真实但来自统计匹配非内容 |
 
 ## 汇报材料
 
@@ -46,6 +52,9 @@
 | [`../diffusion/oracle.py`](../diffusion/oracle.py) | 免训练上限探测：`python -m diffusion.oracle --scale 2\|3\|4` |
 | [`../diffusion/bench.py`](../diffusion/bench.py) | 单臂 ms/step、峰值显存（排计划前先跑） |
 | [`../scripts/server/`](../scripts/server/) | 全部训练/评测流水线（tmux + 每臂 GPU 等待 + 幂等 `eval.json` 跳过） |
+| [`../scripts/server/optics/`](../scripts/server/optics/) | S0–S3 光学标定与消融：checkpoint 审计、逐对诊断、阶梯标定、C1–C3 串行 |
+| [`../diffusion/model_factory.py`](../diffusion/model_factory.py) | **唯一**模型重建入口。从 `ck["args"]` 反推结构，`strict=True`；评测/审计都走它 |
+| [`../diffusion/oracle.py`](../diffusion/oracle.py) | 免训练上限探测：`python -m diffusion.oracle --scale 2\|3\|4` |
 | [`../scripts/test_wd_dcp.py`](../scripts/test_wd_dcp.py) | WD-DCP 高频零损伤单测 |
 
 ## 约定

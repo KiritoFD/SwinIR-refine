@@ -1,5 +1,6 @@
 # Baseline catalogue — Real-World SISR on RealSR (2021–2026)
 
+> **现行口径（2026-11）**：本目录保留基线复现细节；最终结论与综合交付工作点以 [`RealSR_实验报告.md`](../../RealSR_实验报告.md) 和 [`RESULT_LEDGER.md`](../results/RESULT_LEDGER.md) 为准。A-strict 的 PSNR 为全图 `shave=0`，当前 SSIM 实现为 `crop=5`。
 > 五年顶会超分方法**全景计数 + 复现/引用决策**见 [`SURVEY.md`](SURVEY.md)：共 >40 个方法，真正需复现的仅 **~8 个判别式架构基线**（本目录流水线），其余 ~30 个按协议标签引用。
 
 Purpose: place our model against **representative baselines of the last five years** on
@@ -44,7 +45,8 @@ under that same recipe, so an architecture claim cannot secretly be an optimiser
 | SRFormer (dim180, 6×6, win24, permuted self-attn) | Transformer | 10.40M | 16 × 80k | 33.8724 | 0.92365 | 54.68 | 0.33907 | done — +TTA 33.9989 / 0.92450 / 54.67 / 0.33984 |
 | HAT-L (RHAG=12 × HAB=6, dim180, win16, OCA+CAB+CLAF) | Hybrid attention | 40.70M | 4 × 320k（**实跑 50k 步 = 0.20M 样本**，早停） | 33.5457 | 0.91646 | 51.95 | 0.32060 | done — +TTA 33.5931 / 0.91725 / 51.92 / 0.32361 |
 | **`unet_ctrl` — our architecture, baseline recipe** | U-Net stride-1 | 18.67M | 128 × 10k | **34.0339** | **0.92398** | **54.96** | **0.33991** | done — +TTA **34.1664 / 0.92525 / 54.91 / 0.34147** |
-| **Ours (delivered: + DF2K-style pretrain + Muon 5e-3 + wavelet λ8 + shift-ensemble + TTA)** | **U-Net stride-1** | **18.67M** | 128 × 10k (+3.2M-sample pretrain) | **34.41** | **0.9285** | **55.96** | **0.3534** | **done** |
+| Base-64 + TTA（WD-DCP 前） | U-Net stride-1 | 18.67M | 128 × 10k (+3.2M-sample pretrain) | 34.4063 | 0.9285 | 55.96 | 0.3533 | done — 显著性比较工作点 |
+| **Base-64 + 标准核 WD-DCP + TTA（综合交付）** | **U-Net stride-1** | **18.67M** | 128 × 10k (+3.2M-sample pretrain) | **34.4632** | **0.9284** | **55.44** | **0.3470** | **done — 感知指标低于 raw/TTA** |
 | Bicubic | floor | — | — | 31.73 | 0.8876 | 39.40 | 0.278 | done |
 
 **What the official ladder says (8 of 8 arms measured):**
@@ -54,8 +56,8 @@ under that same recipe, so an architecture claim cannot secretly be an optimiser
    no Muon, no shift-ensemble — and it leads every official arm on all four metrics: **+0.14 dB /
    +0.0023 SSIM / +0.34 MUSIQ over SwinIR-L** (best PSNR among baselines), **+0.17 dB / +0.0008 SSIM /
    +0.24 MUSIQ over SRFormer** (best SSIM among baselines), **+0.19 dB over RDN-B**, **+0.57 dB over
-   HAT-L**. So the delivered margin is not an optimiser or pretraining artifact; the recipe stack
-   (Muon +λ8 + pretrain + TTA) adds the remaining +0.24 dB / +0.0033 SSIM / +1.05 MUSIQ on top.
+   HAT-L**.这支持“stride-1 骨干在同配方下有贡献”，但不能把最终交付的全部增益归因于架构；
+   预训练、小波、Muon、移位、WD-DCP 与 TTA 仍需按各自对照解释。
 2. **Bigger is not better at 390 pairs.** HAT-L (40.7M) lands at 33.5457 — *below* SwinIR-L (11.75M,
    33.9707) and barely above EDSR-baseline (1.37M, 33.4946). Two causes, both honest: HAT's own
    recipe relies on ImageNet + same-task pretraining chains we do not use (no weights obtainable
@@ -86,9 +88,11 @@ as in the official `train_HAT-L_SRx2_*.yml`).
 | `unet_ctrl` vs SRFormer, single forward | +0.162 dB | 77/100 | 5.5e-8 | +5.64 (1.7e-8) |
 | `unet_ctrl` vs SRFormer, with TTA | +0.168 dB | 76/100 | 1.8e-7 | +6.36 (2.0e-10) |
 | `unet_ctrl` vs RDN-B, single forward | +0.128 dB | 67/100 | 8.7e-4 | +4.37 (1.2e-5) |
-| ours (delivered, +TTA) vs SwinIR-L (+TTA) | +0.382 dB | 87/100 | 1.3e-14 | +10.33 (≈0) |
-| ours (delivered, +TTA) vs SRFormer (+TTA) | +0.407 dB | 91/100 | 3.3e-18 | +12.42 (≈0) |
-| ours (delivered, +TTA) vs every other official arm | +0.43 … +0.88 dB | 87–93/100 | ≤1.3e-14 | +10.7 … +12.2 |
+| Base-64 + TTA（WD-DCP 前） vs SwinIR-L (+TTA) | +0.382 dB | 87/100 | 1.3e-14 | +10.33 (≈0) |
+| Base-64 + TTA（WD-DCP 前） vs SRFormer (+TTA) | +0.407 dB | 91/100 | 3.3e-18 | +12.42 (≈0) |
+| Base-64 + TTA（WD-DCP 前） vs every other official arm | +0.43 … +0.88 dB | 87–93/100 | ≤1.3e-14 | +10.7 … +12.2 |
+
+最终综合工作点 34.4632 dB 对 SwinIR-L+TTA 的 **+0.4390 dB** 只有配对均值，不能沿用上表的 87/100 或 p 值。
 
 Two cells are thin and we say so explicitly: **PSNR-wise, our bare architecture at a single forward
 is only marginally ahead of SwinIR-L (+0.063 dB, p≈0.04–0.06)**, and **SSIM-wise SRFormer is almost
@@ -97,11 +101,11 @@ our headline row the PSNR gap to SwinIR-L becomes solidly significant (+0.142 dB
 other comparison is ≥ +0.16 dB at p < 1e-3. This is exactly why SSIM/MUSIQ/MANIQA are the primary
 criteria here and why a single-metric claim would be fragile.
 
-**Why every mature model lands within ~0.5 dB on this dataset:** the ceiling is set by the data, not
-by capacity - our training-free decomposition (`exp/RELATED_WORK_AND_UPPER_BOUND.md`, `diffusion/oracle.py`)
-puts the registration-limited achievable PSNR-Y at **34.4–35.7 dB** with bicubic at 31.73, i.e. the whole
-usable dynamic range is ~2.7 dB. The published DIV2K ×2 ladder is compressed the same way (EDSR-baseline
-37.56 → RCAN 37.67 → SwinIR-L 38.14 → HAT-L 38.34 = 0.78 dB across four generations).
+**Why mature models cluster within ~0.5 dB here:** the data's registration and band-limit sensitivity
+compress the observed range, but this is not a hard ceiling proof. Our training-free decomposition
+(`exp/RELATED_WORK_AND_UPPER_BOUND.md`, `diffusion/oracle.py`) gives a **34.4–35.7 dB empirical
+reference band** under the stated noise/shift assumptions, with bicubic at 31.73. The published DIV2K ×2
+ladder is also compressed (EDSR-baseline 37.56 → RCAN 37.67 → SwinIR-L 38.14 → HAT-L 38.34 = 0.78 dB).
 
 Deliberately **absent** from 1a-1: RLFN (official repo unreachable from this box, and a
 re-implementation that misses the paper's 2.11M would be exactly the error this ladder exists
@@ -186,15 +190,15 @@ upstream of that correction cannot.
 ## 2. Reading the tables
 
 1. **Fidelity (PSNR/SSIM):** discriminative models dominate every protocol. In B/C the best
-   diffusion still sits at ~28 dB, ~8–10 dB below our A-strict 34.41 (different protocol, but
-   the gap direction is unambiguous — see `exp/RELATED_WORK_AND_UPPER_BOUND.md` §3 for the
-   same-protocol proof, where our *own* generative arm lands at 28.36).
+   diffusion sits around 28 dB, while our A-strict final is 34.46 dB; the absolute gap is not a
+   cross-protocol ranking. The same-protocol evidence is our own generative arm at 28.36 dB
+   (`exp/RELATED_WORK_AND_UPPER_BOUND.md` §5), which only rejects the tested implementation.
 2. **Perception (MUSIQ/MANIQA):** in B/C the diffusion/GAN methods score higher no-reference
    IQA than their PSNR suggests — the **perception–distortion tradeoff** (Blau & Michaeli,
    CVPR 2018), reproduced in-house (`FINAL_REPORT` §10, `RELATED_WORK…` §3).
 3. **⚠ Cross-protocol caveat:** the C-REdeg block's `MUSIQ≈70 / MANIQA≈0.65` are on a
    *synthetically re-degraded* input and a *different GT size*, so they are **not** a fair
-   comparison to our `MUSIQ 55.96 / MANIQA 0.3534` on the real paired set (our GT is the true
+   comparison to our final `MUSIQ 55.44 / MANIQA 0.3470` on the real paired set (our GT is the true
    long-focal capture; theirs is the same but re-degraded → easier to please IQA). We therefore
    never place our IQA next to theirs in a single claim.
 
@@ -204,8 +208,8 @@ upstream of that correction cannot.
 
 | Baseline | Why | How | Status |
 |---|---|---|---|
-| **EDSR / RCAN / RDN / VDSR / SwinIR-L / SRFormer / HAT-L** | the official architectures, so the ladder measures the architecture | official code from `third_party/` via `diffusion/baselines_official.py` (post-upsampling, `--net-input lr`), trained from scratch on RealSR Train, batch × steps = 1.28M, eval A-strict tile 64 / pad 16 + TTA + IQA | **running** (`tmux bl`, `scripts/server/run_official_bl.sh`; batch measured per arm by `probe_batches.sh`) |
-| `unet_ctrl` | our own architecture under the baselines' recipe (AdamW 1e-4, plain L1) | same as above, 128 × 10k | running |
+| **EDSR / RCAN / RDN / VDSR / SwinIR-L / SRFormer / HAT-L** | the official architectures, so the ladder measures the architecture | official code from `third_party/` via `diffusion/baselines_official.py` (post-upsampling, `--net-input lr`), trained from scratch on RealSR Train, batch × steps = 1.28M, eval A-strict tile 64 / pad 16 + TTA + IQA | **done**（结果见 §1a-1；batch 由 `probe_batches.sh` 实测） |
+| `unet_ctrl` | our own architecture under the baselines' recipe (AdamW 1e-4, plain L1) | same as above, 128 × 10k | done |
 | **SwinIR** (light + largeish) | strongest modern Transformer (stage A) | re-implemented + trained on RealSR (stage A) | **done** (A-strict §1a-3) |
 | EDSR/RCAN/RRDB/SRResNet + SRCNN/VDSR/RDN/RLFN/SRFormer/HAT **variants** | what our harness's pre-upsampling residual form costs/buys | `diffusion/baselines_sr.py`, same protocol | **done** as §1a-2 variants (labelled; not the official models) |
 | RLFN, SRCNN (official) | efficient-track winner / historical first CNN | official code not reachable / params cannot be matched | **excluded**, stated in §1a-1 |
