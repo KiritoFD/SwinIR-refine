@@ -6,13 +6,27 @@
     --font-serif: "Noto Serif SC", Georgia, "Times New Roman", serif;
     --font-sans: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Museum Editorial Academic Palette */
+    --paper: #F8F7F4;
+    --surface: #FFFFFF;
+    --surface-subtle: #F1EFEA;
+    --ink: #14181F;
+    --ink-body: #333C4A;
+    --ink-muted: #656E7C;
+    --rule: #E0DDD5;
+    --cobalt: #163A70;
+    --teal: #0F6B66;
+    --vermilion: #B83227;
+    --obsidian: #0D1520;
+    --brass: #D4A24C;
   }
 
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #FAFAF8;
-    color: #1A1D23;
+    background-color: var(--paper);
+    color: var(--ink);
   }
 
   .font-serif-editorial {
@@ -28,7 +42,7 @@
   }
 }
 
-/* Editorial scrollbar styling */
+/* Crisp custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -39,12 +53,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D4D1C7;
+  background: #CFCBC0;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #A8A498;
+  background: #A5A095;
 }
 
 /* KaTeX clean scaling inside editorial text */
@@ -57,4 +71,26 @@
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.25rem 0;
+}
+
+/* Smooth slide entrance without layout thrash */
+@keyframes slideReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-reveal {
+  animation: slideReveal 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-reveal {
+    animation: none;
+  }
 }
