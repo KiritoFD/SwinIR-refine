@@ -63,7 +63,7 @@ export const ScriptView: React.FC<ScriptViewProps> = ({ onJumpToSlide }) => {
               五分钟凝练汇报讲稿与时间轴
             </h1>
             <p className="mt-1.5 text-[14px] text-[#475569]">
-              13 页主报告严格卡点 05:00（约 20–25 秒/页，自然紧凑语速），后附 3 页 Q&A 按需调用备查。
+              10 页主报告严格卡点 05:00（15–40 秒/页，四大科学支柱层层推进），后附 4 页 Q&A 按需调用备查。
             </p>
           </div>
           <a

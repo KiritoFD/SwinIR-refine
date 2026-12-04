@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  FOUR_PILLARS,
   OFFICIAL_LADDER,
   TEAM_MEMBERS,
   type SlideMeta,
@@ -37,9 +38,9 @@ const INFRA_ROWS = [
   },
   {
     module: '显存吞吐拐点选批',
-    spec: 'RTX 4090 48 GB · 40 GB 预算',
-    impact: 'U-Net 233 img/s · 34.7% MFU',
-    note: '按模型实测峰值显存与张量核心 128 对齐宽度自动匹配批大小',
+    spec: 'RTX 4090 48 GB · ≤ 40 GB 预算',
+    impact: 'WaveSR b64 233 img/s (7.4× DiT)',
+    note: '按实测峰值显存匹配批大小；b128 (34.7% MFU) 验证卷积硬件潜力',
   },
   {
     module: 'tiling_gate 烧卡门禁',
@@ -71,58 +72,37 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
     : `${slide.code} / ${String(totalMain).padStart(2, '0')}`;
 
   // =========================================================================
-  // SLIDE 01 · COVER (Pure White High-Contrast Classroom Opening)
+  // P01 · COVER (WaveSR：回归二维物理逆问题 + 四大支柱总览)
   // =========================================================================
   if (slide.id === 'cover') {
     const kpis = [
       {
+        value: '34.41',
+        unit: 'dB',
+        label: 'WaveSR 正式主结果（无投影+TTA）',
+        sub: '87/100 逐图胜 SwinIR · p = 1.31×10⁻¹⁴',
+        color: 'text-[#143A73]',
+      },
+      {
         value: '34.46',
         unit: 'dB',
-        label: 'WaveSR 主交付 PSNR-Y',
-        sub: '+0.44 vs SwinIR · +2.73 vs Bicubic',
-        color: 'text-[#143A73]',
-      },
-      {
-        value: '34.7%',
-        unit: 'MFU',
-        label: '高 MFU 就是高效率（> DiT 30.8%）',
-        sub: '交付 b64 单图算量 1/11 · 吞吐快 7.4×',
+        label: '探索性低频一致（+WD-DCP）',
+        sub: '高频增量 0.000000 · η=0.12 平坦平台',
         color: 'text-[#0D6E68]',
       },
       {
-        value: '87 / 100',
+        value: '+0.55',
+        unit: 'dB',
+        label: 'Stride-1 保相位（不增参数）',
+        sub: '胜过四倍扩参 18.7M→72.5M (+0.05 dB)',
+        color: 'text-[#143A73]',
+      },
+      {
+        value: '7.4×',
         unit: '',
-        label: '逐图压倒 SwinIR-classical',
-        sub: '无投影版 · Wilcoxon p = 1.31×10⁻¹⁴',
-        color: 'text-[#143A73]',
-      },
-      {
-        value: '1.6 h',
-        unit: '',
-        label: '单卡 4090 同预算重训工时',
-        sub: '快 SRFormer/HAT 约 25× · 加载 3.1×',
+        label: 'WaveSR b64 相对 DiT 训练吞吐',
+        sub: '233 vs 31.7 img/s · 5M U-Net 反超 34M DiT',
         color: 'text-[#0D6E68]',
-      },
-    ];
-
-    const findings = [
-      {
-        num: '01',
-        tag: '高频真缺口',
-        color: 'text-[#C42B22]',
-        detail: '1/4–1/2 最高倍频程功率比 0.436，a* = 0.86',
-      },
-      {
-        num: '02',
-        tag: '亚像素斑块错位',
-        color: 'text-[#143A73]',
-        detail: '噪底 49 dB 非墙，0.3–0.4 px 错位定参考带',
-      },
-      {
-        num: '03',
-        tag: '局部二维重建',
-        color: 'text-[#0D6E68]',
-        detail: 'Attention is not all you need · Mamba Out!',
       },
     ];
 
@@ -131,13 +111,12 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
         key={slide.id}
         className="animate-slide-reveal relative aspect-[16/9] w-full overflow-hidden bg-white text-[#0F172A] border border-[#CBD5E1] shadow-[0_14px_40px_rgba(15,23,42,0.08)] flex flex-col justify-between px-9 py-6 lg:px-12 lg:py-8"
       >
-        {/* Top crisp accent hairline */}
         <div className="absolute inset-x-0 top-0 h-[4px] bg-[#143A73]" />
 
         {/* Header Strip */}
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 text-[12px] lg:text-[13px] font-semibold text-[#475569]">
           <span className="text-[#143A73] tracking-[0.04em]">
-            RealSR V3 ×2 · 真实图像超分辨率重建 · 5 分钟论文汇报
+            RealSR V3 ×2 · 空间—频域归纳偏置研究 · 5 分钟论文汇报
           </span>
           <span className="font-mono-code tabular-nums text-[#475569]">
             {clockLabel} · <strong className="text-[#0F172A]">{pageLabel}</strong>
@@ -146,42 +125,45 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
 
         {/* Main 12-col Asymmetric Spread */}
         <div className="grid grid-cols-12 gap-8 lg:gap-10 items-center my-auto py-2">
-          {/* Left 8 cols: Direct Concrete Problem Discovery Title + Punchline */}
+          {/* Left 8 cols: Title + Central Thesis + 4 Scientific Pillars */}
           <div className="col-span-8 flex flex-col justify-center pr-2">
-            <p className="text-[12px] lg:text-[13px] font-bold tracking-[0.08em] text-[#0D6E68] mb-2.5">
-              问题诊断 · 架构推导 · 硬件算效 · 路线止损
+            <p className="text-[12px] lg:text-[13px] font-bold tracking-[0.06em] text-[#0D6E68] mb-2">
+              物理问题诊断 → 归纳偏置推导 → 架构设计 → 受控实验 → 硬件实证
             </p>
-            <h1 className="font-hei-display text-[28px] lg:text-[36px] font-extrabold leading-[1.24] tracking-tight text-[#0F172A]">
+            <h1 className="font-hei-display text-[32px] lg:text-[40px] font-extrabold leading-[1.2] tracking-tight text-[#0F172A]">
               {slide.title}
             </h1>
 
-            <div className="my-5 py-3.5 border-y border-[#CBD5E1] bg-[#F8FAFC] px-4">
-              <p className="font-hei-display text-[17px] lg:text-[21px] font-bold leading-[1.4] text-[#143A73]">
-                「{slide.quote}」
+            <div className="my-4 py-3 border-y border-[#CBD5E1] bg-[#F8FAFC] px-4">
+              <p className="font-hei-display text-[16px] lg:text-[18.5px] font-bold leading-[1.45] text-[#143A73]">
+                总论点：真实超分是二维物理逆问题。{slide.quote}
               </p>
             </div>
 
-            <p className="text-[13.5px] lg:text-[15px] font-medium text-[#334155] leading-relaxed">
-              {slide.subtitle}
-            </p>
-
-            {/* 3 Concrete Physical Findings */}
-            <div className="mt-5 grid grid-cols-3 gap-4 pt-4 border-t border-[#E2E8F0]">
-              {findings.map((f) => (
-                <div key={f.num}>
-                  <div className="flex items-baseline gap-1.5 mb-1">
-                    <span className={`font-mono-code text-[12px] font-bold ${f.color}`}>{f.num}</span>
-                    <span className={`text-[13px] lg:text-[14px] font-bold ${f.color}`}>{f.tag}</span>
+            {/* 4 Pillars Grid */}
+            <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-3.5 pt-2">
+              {FOUR_PILLARS.map((p) => {
+                const col = ACCENT_TEXT[p.accent];
+                return (
+                  <div key={p.num} className="border-l-2 border-[#CBD5E1] pl-3">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className={`font-mono-code text-[11.5px] font-extrabold ${col}`}>
+                        {p.num}
+                      </span>
+                      <span className={`font-hei-display text-[13.5px] lg:text-[14.5px] font-extrabold ${col}`}>
+                        {p.pillar}
+                      </span>
+                    </div>
+                    <div className="text-[11.5px] lg:text-[12px] leading-[1.42] text-[#334155] font-medium mt-0.5">
+                      {p.conclusion}
+                    </div>
                   </div>
-                  <div className="text-[12px] lg:text-[12.5px] leading-[1.45] text-[#334155] font-medium">
-                    {f.detail}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
-          {/* Right 4 cols: High-contrast Hairline KPI Rail */}
+          {/* Right 4 cols: Stratified KPI Rail */}
           <div className="col-span-4 border-l border-[#CBD5E1] pl-7 lg:pl-8 flex flex-col justify-center divide-y divide-[#E2E8F0]">
             {kpis.map((kpi) => (
               <div key={kpi.label} className="py-3 first:pt-0 last:pb-0">
@@ -220,33 +202,142 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
   }
 
   // =========================================================================
-  // SLIDE 13 · CONCLUSION (Pure White Classroom Manifesto)
+  // P09 · REAL VISUAL COMPARISON (Honest Plate + Per-Image Statistics)
+  // =========================================================================
+  if (slide.id === 'visual_comparison') {
+    const patchStats = [
+      { scene: 'Canon_003 · 菜单细字', gain: '+2.40 dB RGB', note: '笔画断裂与阶梯锯齿明显收敛' },
+      { scene: 'Canon_019 · 树梢松针', gain: '+2.24 dB RGB', note: '细密高频针叶轮廓清晰分离' },
+      { scene: 'Nikon_003 · 金属栅栏', gain: '+1.61 dB RGB', note: '规则周期边缘振铃大幅抑制' },
+    ];
+
+    return (
+      <div
+        key={slide.id}
+        className="animate-slide-reveal relative aspect-[16/9] w-full overflow-hidden bg-white text-[#0F172A] border border-[#CBD5E1] shadow-[0_14px_40px_rgba(15,23,42,0.08)] flex flex-col justify-between px-7 py-5 lg:px-9 lg:py-6"
+      >
+        <div className="absolute inset-x-0 top-0 h-[3px] bg-[#0D6E68]" />
+        <SlideLightHeader slide={slide} clockLabel={clockLabel} pageLabel={pageLabel} />
+
+        <div className="flex-1 min-h-0 my-2.5 grid grid-cols-12 gap-5 items-stretch">
+          {/* Left 7 cols: Real 144x144 photographic comparison plate */}
+          <figure className="col-span-7 bg-white border border-[#CBD5E1] p-3 flex flex-col min-h-0">
+            <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+              <img
+                src="/figs/fig8_visual_comparison.png"
+                alt="RealSR 三组典型高频边缘 144×144 实拍放大对比"
+                className="max-w-full max-h-full object-contain"
+              />
+            </div>
+            <figcaption className="mt-2 pt-2 border-t border-[#E2E8F0] text-[11px] leading-snug text-[#475569]">
+              <strong className="text-[#0F172A]">图 9 · RealSR 144×144 实拍放大对比：</strong>
+              在 Canon 菜单细字、树梢松针与 Nikon 金属栅栏三组典型高频边缘上，残差卷积显著收敛 Bicubic 阶梯锯齿与过冲振铃。
+            </figcaption>
+          </figure>
+
+          {/* Right 5 cols: Quantitative per-scene & whole-test-set verification */}
+          <div className="col-span-5 flex flex-col justify-between gap-3">
+            <div className="bg-[#F8FAFC] border border-[#CBD5E1] px-4 py-3">
+              <div className="text-[12px] font-bold text-[#0D6E68] mb-2">
+                三类典型高频边缘局部定量改善
+              </div>
+              <div className="divide-y divide-[#E2E8F0]">
+                {patchStats.map((p) => (
+                  <div key={p.scene} className="py-2 first:pt-0 last:pb-0">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-[12.5px] font-bold text-[#0F172A]">{p.scene}</span>
+                      <span className="font-mono-code text-[12px] font-extrabold text-[#0D6E68]">
+                        {p.gain}
+                      </span>
+                    </div>
+                    <div className="text-[11.5px] text-[#475569] mt-0.5">{p.note}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-[#EFF6FF] border border-[#93C5FD] px-4 py-3">
+              <div className="text-[12px] font-bold text-[#143A73] mb-1.5">
+                全测试集 100 对逐图稳健性实证（Canon + Nikon）
+              </div>
+              <div className="grid grid-cols-2 gap-3 mt-2">
+                <div>
+                  <div className="font-mono-code text-[22px] font-extrabold text-[#143A73]">
+                    87 / 100
+                  </div>
+                  <div className="text-[11px] font-semibold text-[#1E3A8A]">
+                    WaveSR (34.41) 胜 SwinIR
+                  </div>
+                  <div className="font-mono-code text-[10.5px] text-[#475569]">
+                    Wilcoxon p = 1.31×10⁻¹⁴
+                  </div>
+                </div>
+                <div>
+                  <div className="font-mono-code text-[22px] font-extrabold text-[#0D6E68]">
+                    0.1135
+                  </div>
+                  <div className="text-[11px] font-semibold text-[#115E59]">
+                    全参考感知失真 DISTS 下降
+                  </div>
+                  <div className="font-mono-code text-[10.5px] text-[#475569]">
+                    较基准 0.1162 降低 2.3%
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white border border-[#E2E8F0] px-4 py-2.5 text-[11px] leading-[1.48] text-[#475569]">
+              <strong className="text-[#0F172A]">感知指标审慎说明：</strong>
+              实测 GT 原图 MANIQA 仅 <span className="font-mono-code font-bold text-[#0F172A]">0.3273</span>（低于多数模型），因此正文以保真 PSNR/SSIM 与全参考 DISTS 为核心判据。
+            </div>
+          </div>
+        </div>
+
+        <SlideTakeawayRail takeaways={slide.keyTakeaways} accent={slide.accent} />
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // P10 · CONCLUSION (四大技术发现 — Concise Scientific Closing)
   // =========================================================================
   if (slide.id === 'conclusion') {
-    const pillars = [
+    const discoveries = [
       {
         num: '01',
-        tag: '空间与算效',
+        title: '正确的感受野',
+        pillar: 'Attention is not all you need',
         color: 'text-[#143A73]',
-        motto: 'Attention is not all you need · 高 MFU 就是高效率',
+        border: 'border-[#143A73]',
         summary:
-          '超分靠局部卷积而非全图全局注意力。128 对齐 U-Net MFU 34.7% 反超 DiT 30.8%，交付 b64 单图算量仅 1/11、吞吐快 7.4×；Stride-1 保相位（+0.55 dB）胜过四倍扩参（+0.05 dB）。',
+          'Convolution for Precision, Attention for Context。浅层 3×3 卷积守空间精度，深层 L3/L4 放注意力令两两交互降 16–256×；5M U-Net (33.94) 反超 34M DiT-S (33.76)。',
       },
       {
         num: '02',
-        tag: '频域双向闭环',
-        color: 'text-[#0D6E68]',
-        motto: '空间交给 U-Net，频域交给 Haar',
+        title: '正确的空间归纳偏置',
+        pillar: 'Inductive bias over brute-force scaling',
+        color: 'text-[#143A73]',
+        border: 'border-[#143A73]',
         summary:
-          '分频留在损失端绝不拆碎骨干（34.31 vs 双路 33.85）；训练补 2 级高频（剔除 LL）+ Muon（+0.15 dB），推理 WD-DCP 高频改写严格 0.000000 仅纠低频，登顶 34.46 dB。',
+          '全分辨率 Stride-1 入口配合零初始化残差，保相位一步获 +0.55 dB；而四倍扩参（18.7M→72.5M）仅增 +0.05 dB，印证有限数据下结构设计优先于盲目扩参。',
       },
       {
         num: '03',
-        tag: '负面止损与边界',
-        color: 'text-[#C42B22]',
-        motto: 'Mamba Out!《三体Ⅱ》蚂蚁爬墓碑',
+        title: '正确的频域分工',
+        pillar: 'Space to U-Net, Frequency to Haar',
+        color: 'text-[#0D6E68]',
+        border: 'border-[#0D6E68]',
         summary:
-          '1D 光栅割裂二维邻域且难走 Tensor Core（MFU ≥3.6%），4.7× 样本仍输 0.59M VDSR；流匹配与 GAN 均低于 Bicubic 地板。3.1× 零拷贝缓存与门禁支撑 156 份实验全部可复现。',
+          '空间骨干统一重建、绝不拆网（34.31 vs 双路 33.85）；训练端 Haar 高频监督剔除 LL，推理端探索性 WD-DCP 冻结高频（0.000000）仅纠低频，正式主结果达 34.41 dB。',
+      },
+      {
+        num: '04',
+        title: '正确的二维计算结构',
+        pillar: 'Mamba Out!',
+        color: 'text-[#C42B22]',
+        border: 'border-[#C42B22]',
+        summary:
+          '一维光栅割裂二维邻域，Mamba 喂至 4.7× 样本（33.42）仍输 0.59M 经典卷积 VDSR（33.68）；1:2:4:4 多尺度卷积在任务与硬件上双重对齐，达 7.4× DiT 训练吞吐。',
       },
     ];
 
@@ -257,7 +348,6 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
       >
         <div className="absolute inset-x-0 top-0 h-[4px] bg-[#143A73]" />
 
-        {/* Top bar */}
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 text-[12px] lg:text-[13px] font-semibold text-[#475569]">
           <span className="text-[#143A73]">{slide.section}</span>
           <span className="font-mono-code tabular-nums">
@@ -265,76 +355,85 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
           </span>
         </div>
 
-        {/* Centerpiece Manifesto */}
-        <div className="my-auto flex flex-col gap-5 lg:gap-6">
+        <div className="my-auto flex flex-col gap-5">
           <div>
-            <h2 className="font-hei-display text-[26px] lg:text-[34px] font-extrabold leading-snug text-[#0F172A]">
+            <h2 className="font-hei-display text-[28px] lg:text-[34px] font-extrabold leading-snug text-[#0F172A]">
               {slide.title}
             </h2>
-            <div className="mt-3.5 py-3 px-4 border-y border-[#CBD5E1] bg-[#F8FAFC]">
-              <p className="font-hei-display text-[17px] lg:text-[21px] font-bold text-[#143A73] leading-snug">
+            <div className="mt-3 py-2.5 px-4 border-y border-[#CBD5E1] bg-[#F8FAFC]">
+              <p className="font-hei-display text-[16px] lg:text-[19px] font-bold text-[#143A73]">
                 「{slide.quote}」
               </p>
             </div>
           </div>
 
-          {/* 3 Hairline-Divided Methodological Pillars */}
-          <div className="grid grid-cols-3 gap-6 lg:gap-8 divide-x divide-[#E2E8F0]">
-            {pillars.map((p, idx) => (
-              <div key={p.num} className={idx > 0 ? 'pl-6 lg:pl-8' : ''}>
-                <div className="flex items-baseline gap-2 mb-1.5">
-                  <span className={`font-mono-code text-[13px] font-extrabold ${p.color}`}>
-                    {p.num}
-                  </span>
-                  <span className="text-[12px] font-bold text-[#64748B]">
-                    {p.tag}
+          <div className="grid grid-cols-2 gap-5">
+            {discoveries.map((d) => (
+              <div
+                key={d.num}
+                className={`border-l-4 ${d.border} bg-[#F8FAFC] px-4 py-3`}
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <div className="flex items-baseline gap-2">
+                    <span className={`font-mono-code text-[13px] font-extrabold ${d.color}`}>
+                      {d.num}
+                    </span>
+                    <span className="font-hei-display text-[16px] font-extrabold text-[#0F172A]">
+                      {d.title}
+                    </span>
+                  </div>
+                  <span className={`font-mono-code text-[11.5px] font-bold ${d.color}`}>
+                    {d.pillar}
                   </span>
                 </div>
-                <div className={`font-hei-display text-[15.5px] lg:text-[17.5px] font-extrabold mb-2 leading-snug ${p.color}`}>
-                  {p.motto}
-                </div>
-                <p className="text-[12.5px] lg:text-[13.5px] leading-[1.62] text-[#334155]">
-                  {p.summary}
+                <p className="mt-1.5 text-[12px] lg:text-[13px] leading-[1.55] text-[#334155]">
+                  {d.summary}
                 </p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Bottom Q&A Bar */}
         <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-3 text-[12px] lg:text-[13px] text-[#475569]">
           <span className="text-[#0F172A] font-bold">
-            谢谢各位老师、同学聆听 · 欢迎批评指正
+            谢谢各位老师、同学聆听 · 欢迎提问与指正
           </span>
-          <div className="flex items-center gap-4">
-            <span className="font-semibold text-[#64748B]">Q&A 备查附录：</span>
+          <div className="flex items-center gap-3.5">
+            <span className="font-semibold text-[#64748B]">Q&A 备查：</span>
             {onJumpSlide ? (
               <>
                 <button
                   type="button"
-                  onClick={() => onJumpSlide(13)}
+                  onClick={() => onJumpSlide(10)}
                   className="font-mono-code font-bold text-[#143A73] hover:underline cursor-pointer whitespace-nowrap"
                 >
-                  A1 Infra 底座
+                  A1 Infra
                 </button>
                 <button
                   type="button"
-                  onClick={() => onJumpSlide(14)}
-                  className="font-mono-code font-bold text-[#0D6E68] hover:underline cursor-pointer whitespace-nowrap"
+                  onClick={() => onJumpSlide(11)}
+                  className="font-mono-code font-bold text-[#B45309] hover:underline cursor-pointer whitespace-nowrap"
                 >
-                  A2 实拍与收敛
+                  A2 跨尺度与止损
                 </button>
                 <button
                   type="button"
-                  onClick={() => onJumpSlide(15)}
+                  onClick={() => onJumpSlide(12)}
                   className="font-mono-code font-bold text-[#143A73] hover:underline cursor-pointer whitespace-nowrap"
                 >
                   A3 全量台账
                 </button>
+                <button
+                  type="button"
+                  onClick={() => onJumpSlide(13)}
+                  className="font-mono-code font-bold text-[#0D6E68] hover:underline cursor-pointer whitespace-nowrap"
+                >
+                  A4 Roofline与日志
+                </button>
               </>
             ) : (
               <span className="font-mono-code font-bold text-[#143A73]">
-                A1 Infra 底座 · A2 实拍与收敛 · A3 全量台账
+                A1 Infra · A2 跨尺度 · A3 全量台账 · A4 Roofline与日志
               </span>
             )}
           </div>
@@ -344,7 +443,7 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
   }
 
   // =========================================================================
-  // APPENDIX A1 · INFRA & REPRODUCIBILITY (Pure White Classroom Surface)
+  // APPENDIX A1 · SINGLE-GPU INFRA & REPRODUCIBILITY
   // =========================================================================
   if (slide.id === 'appendix_infra') {
     return (
@@ -356,11 +455,10 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
         <SlideLightHeader slide={slide} clockLabel={clockLabel} pageLabel={pageLabel} />
 
         <div className="flex-1 min-h-0 my-3 grid grid-cols-12 gap-6 items-stretch">
-          {/* Left 7 cols: Booktabs Infra Table */}
           <div className="col-span-7 bg-white border border-[#CBD5E1] px-5 py-4 flex flex-col justify-between">
             <div>
               <div className="text-[12px] font-bold text-[#143A73] mb-2">
-                RTX 4090 单卡工程底座 · 四个硬指标
+                RTX 4090 单卡工程底座 · 四个核心指标
               </div>
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -392,30 +490,33 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
             </div>
           </div>
 
-          {/* Right 5 cols: Light Classroom Reproducibility Plate */}
           <div className="col-span-5 bg-[#F8FAFC] text-[#0F172A] border border-[#CBD5E1] px-5 py-4 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between text-[12px] font-bold text-[#143A73] pb-2 border-b border-[#CBD5E1]">
                 <span>单一真相源 · 可复现指令</span>
                 <span className="font-mono-code text-[#475569]">commit fa57004</span>
               </div>
-              <pre className="mt-3 font-mono-code text-[11px] lg:text-[11.5px] leading-[1.62] text-[#0F172A] whitespace-pre-wrap break-all">
-{`# 1. 免训练三墙物理诊断
+              <pre className="mt-3 font-mono-code text-[11px] lg:text-[11.5px] leading-[1.6] text-[#0F172A] whitespace-pre-wrap break-all">
+{`# 1. 免训练物理诊断探针
 python diffusion/oracle.py --scale 2
 
 # 2. 构建 31.23 GB 零拷贝 memmap (21 s)
 python exp/build_memmap.py --split train
 
-# 3. 烧卡前全模型 tiling_gate 边界门禁
+# 3. 烧卡前全模型 tiling_gate 门禁
 python exp/tiling_gate.py --all-models
 
-# 4. WaveSR 18.7M 主交付评测 (+WD-DCP+TTA)
+# 4. WaveSR 正式主结果 (无投影+TTA: 34.41 dB)
+python diffusion/eval_official.py \\
+  --ckpt ckpts/wavesr_b64_haar8_muon.pt --tta 8
+
+# 5. 探索性低频一致 (+WD-DCP: 34.46 dB)
 python diffusion/eval_official.py \\
   --ckpt ckpts/wavesr_b64_haar8_muon.pt \\
   --wddcp-eta 0.12 --tta 8`}
               </pre>
             </div>
-            <div className="pt-2.5 border-t border-[#CBD5E1] text-[11px] text-[#475569] leading-relaxed">
+            <div className="pt-2 border-t border-[#CBD5E1] text-[11px] text-[#475569] leading-relaxed">
               全部 156 份实验原始记录固化于{' '}
               <span className="font-mono-code font-bold text-[#143A73]">docs/results/RESULT_LEDGER.md</span> 与{' '}
               <span className="font-mono-code font-bold text-[#143A73]">docs/INFRA.md</span>。
@@ -429,57 +530,7 @@ python diffusion/eval_official.py \\
   }
 
   // =========================================================================
-  // APPENDIX A2 · REAL PHOTOGRAPHIC & LOG VISUAL EVIDENCE
-  // =========================================================================
-  if (slide.id === 'appendix_visual') {
-    return (
-      <div
-        key={slide.id}
-        className="animate-slide-reveal relative aspect-[16/9] w-full overflow-hidden bg-white text-[#0F172A] border border-[#CBD5E1] shadow-[0_14px_40px_rgba(15,23,42,0.08)] flex flex-col justify-between px-7 py-5 lg:px-9 lg:py-6"
-      >
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-[#0D6E68]" />
-        <SlideLightHeader slide={slide} clockLabel={clockLabel} pageLabel={pageLabel} />
-
-        <div className="flex-1 min-h-0 my-3 grid grid-cols-12 gap-5 items-stretch">
-          <figure className="col-span-5 bg-white border border-[#CBD5E1] p-3 flex flex-col min-h-0">
-            <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
-              <img
-                src="/figs/fig7_train_loss_curves.png"
-                alt="真实训练日志收敛曲线：零初始化残差头消除冷启动崩塌"
-                className="max-w-full max-h-full object-contain"
-              />
-            </div>
-            <figcaption className="mt-2 pt-2 border-t border-[#E2E8F0] text-[11.5px] leading-snug text-[#334155]">
-              <span className="font-bold text-[#143A73]">图 A-1 · 真实训练收敛日志</span>：无零初始化标准 SwinIR 初期崩至 26.69 dB；零初始化残差头稳站 31.73 dB 地板平滑升至 32.78 dB。
-            </figcaption>
-          </figure>
-
-          <figure className="col-span-7 bg-white border border-[#CBD5E1] p-3 flex flex-col min-h-0">
-            <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
-              <img
-                src="/figs/fig8_visual_comparison.png"
-                alt="三组典型实拍 144×144 局部边缘放大对比"
-                className="max-w-full max-h-full object-contain"
-              />
-            </div>
-            <figcaption className="mt-2 pt-2 border-t border-[#E2E8F0] text-[11.5px] leading-snug text-[#334155]">
-              <span className="font-bold text-[#0D6E68]">图 A-2 · 典型实拍 144×144 局部特写</span>：Canon_003 菜单文字（RGB +2.40 dB）、Canon_019 树梢松针（+2.24 dB）、Nikon_003 铁栅栏（+1.61 dB）显著抑锯齿与振铃。
-            </figcaption>
-          </figure>
-        </div>
-
-        <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[12px] text-[#475569]">
-          <span>
-            <strong className="text-[#0F172A]">诚实边界说明：</strong>
-            上述两图基于阶段 A 本地留存原型检查点生成，用于定性佐证“零初始化机制”与“局部边缘视觉改善”，不替代正文主表中的 WaveSR 最终定量读数。
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  // =========================================================================
-  // APPENDIX A3 · FULL 12-MODEL LEDGER & TEAM ATTRIBUTION
+  // APPENDIX A3 · FULL 12-MODEL STRATIFIED LEDGER & TEAM ATTRIBUTION
   // =========================================================================
   if (slide.id === 'appendix_ledger') {
     return (
@@ -490,7 +541,6 @@ python diffusion/eval_official.py \\
         <div className="absolute inset-x-0 top-0 h-[3px] bg-[#143A73]" />
         <SlideLightHeader slide={slide} clockLabel={clockLabel} pageLabel={pageLabel} />
 
-        {/* Full 12-row booktabs ledger */}
         <div className="flex-1 min-h-0 my-2.5 bg-white border border-[#CBD5E1] px-4 py-2 flex flex-col justify-between overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -500,8 +550,8 @@ python diffusion/eval_official.py \\
                 <th className="py-1 font-bold text-right">预训练</th>
                 <th className="py-1 font-bold text-right">真实样本</th>
                 <th className="py-1 font-bold text-right">工时</th>
-                <th className="py-1 font-bold text-right">PSNR-Y (raw)</th>
-                <th className="py-1 font-bold text-right">PSNR-Y (+TTA)</th>
+                <th className="py-1 font-bold text-right">PSNR (raw)</th>
+                <th className="py-1 font-bold text-right">PSNR (+TTA)</th>
                 <th className="py-1 font-bold text-right">SSIM-Y</th>
                 <th className="py-1 font-bold text-right">MUSIQ</th>
                 <th className="py-1 font-bold text-right">MANIQA</th>
@@ -509,17 +559,30 @@ python diffusion/eval_official.py \\
             </thead>
             <tbody className="divide-y divide-[#E2E8F0] text-[11px] tabular-nums font-mono-code">
               {OFFICIAL_LADDER.map((row) => {
-                const isPrimary = row.name.includes('主交付');
+                const isPrimary = row.tier === 'primary';
+                const isExp = row.tier === 'exploratory';
                 const isUnet = row.tier === 'unet';
                 const rowBg = isPrimary
                   ? 'bg-[#EFF6FF] font-bold text-[#0F172A]'
+                  : isExp
+                  ? 'bg-[#FFFBEB] text-[#0F172A]'
                   : isUnet
                   ? 'bg-[#F0FDFA] text-[#0F172A]'
                   : 'text-[#334155]';
                 return (
                   <tr key={row.name} className={rowBg}>
                     <td className="py-1 font-sans">
-                      <span className={isPrimary ? 'text-[#143A73] font-bold' : isUnet ? 'text-[#0D6E68] font-bold' : 'font-semibold'}>
+                      <span
+                        className={
+                          isPrimary
+                            ? 'text-[#143A73] font-extrabold'
+                            : isExp
+                            ? 'text-[#B45309] font-bold'
+                            : isUnet
+                            ? 'text-[#0D6E68] font-bold'
+                            : 'font-semibold'
+                        }
+                      >
                         {row.name}
                       </span>
                       <span className="ml-2 text-[10px] text-[#64748B]">{row.tag}</span>
@@ -541,11 +604,10 @@ python diffusion/eval_official.py \\
             </tbody>
           </table>
           <div className="pt-1 text-[10px] text-[#475569]">
-            * WaveSR 含 3.2M BSRGAN 退化预训练（4.5h）+ 1.28M 真实微调（1.6h，共 6.1h）；† SwinIR / HAT-L 为同墙钟/早停点实测；‡ WaveSR-L 为 41.2M 跨预算参考；GT MANIQA = 0.3273。
+            * 含 3.2M BSRGAN 退化预训练（4.5h）+ 1.28M 真实微调（1.6h）；† 早停点实测；§ 推理低频一致投影扩展（η=0.12，高频增量 0.000000）；‡ 41.2M 跨预算参考；GT MANIQA = 0.3273。
           </div>
         </div>
 
-        {/* Team 4-col hairline strip */}
         <div className="pt-2 border-t border-[#E2E8F0] grid grid-cols-4 gap-4 divide-x divide-[#E2E8F0]">
           {TEAM_MEMBERS.map((m, idx) => (
             <div key={m.name} className={idx > 0 ? 'pl-4' : ''}>
@@ -568,7 +630,44 @@ python diffusion/eval_official.py \\
   }
 
   // =========================================================================
-  // SLIDES 02–12 · PURE WHITE HIGH-LEGIBILITY CLASSROOM CONTENT SLIDE
+  // APPENDIX A4 · ROOFLINE + ZERO-INIT TRAINING CONVERGENCE LOG
+  // =========================================================================
+  if (slide.id === 'appendix_roofline_log') {
+    return (
+      <div
+        key={slide.id}
+        className="animate-slide-reveal relative aspect-[16/9] w-full overflow-hidden bg-white text-[#0F172A] border border-[#CBD5E1] shadow-[0_14px_40px_rgba(15,23,42,0.08)] flex flex-col justify-between px-7 py-5 lg:px-9 lg:py-6"
+      >
+        <div className="absolute inset-x-0 top-0 h-[3px] bg-[#0D6E68]" />
+        <SlideLightHeader slide={slide} clockLabel={clockLabel} pageLabel={pageLabel} />
+
+        <div className="flex-1 min-h-0 my-2.5 grid grid-cols-12 gap-4 items-stretch">
+          <div className="col-span-7 bg-white border border-[#CBD5E1] p-2 flex items-center justify-center overflow-hidden">
+            <ChartRenderer chartId="roofline_shape" className="w-full h-full max-h-full" />
+          </div>
+
+          <figure className="col-span-5 bg-white border border-[#CBD5E1] p-3 flex flex-col min-h-0">
+            <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+              <img
+                src="/figs/fig7_train_loss_curves.png"
+                alt="阶段 A 零初始化残差头真实训练日志收敛曲线"
+                className="max-w-full max-h-full object-contain"
+              />
+            </div>
+            <figcaption className="mt-2 pt-2 border-t border-[#E2E8F0] text-[11px] leading-snug text-[#334155]">
+              <strong className="text-[#143A73]">图 A-4 · 真实训练收敛日志（阶段 A）：</strong>
+              无零初始化模型初期跌至 26.69 dB；零初始化残差头第 0 步稳站 31.73 dB 地板平滑升至 32.78 dB。
+            </figcaption>
+          </figure>
+        </div>
+
+        <SlideTakeawayRail takeaways={slide.keyTakeaways} accent={slide.accent} />
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // STANDARD CONTENT SLIDES (P02–P08 & A2)
   // =========================================================================
   return (
     <div
@@ -579,7 +678,6 @@ python diffusion/eval_official.py \\
 
       <SlideLightHeader slide={slide} clockLabel={clockLabel} pageLabel={pageLabel} />
 
-      {/* Dominant visual plate (~66% stage) */}
       <div className="flex-1 min-h-0 my-2.5 bg-white border border-[#E2E8F0] px-2 py-1.5 flex items-center justify-center overflow-hidden">
         {slide.chartId && (
           <ChartRenderer chartId={slide.chartId} className="w-full h-full max-h-full" />

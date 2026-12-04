@@ -25,17 +25,16 @@ import { ChartRenderer } from './components/charts';
 type ViewMode = 'deck' | 'charts' | 'script' | 'report';
 
 const VALID_EXPORT_CHARTS = new Set<ChartId>([
-  'spectral_gap',
-  'shift_walls',
-  'dit_vs_unet',
-  'roofline_shape',
-  'wavelet_train',
-  'wddcp_infer',
-  'official_ladder',
-  'ablation_capacity',
-  'mamba_topology',
+  'diagnosis_probes',
+  'attention_receptive_field',
+  'hardware_alignment',
+  'inductive_bias_scaling',
+  'space_freq_wavelet',
+  'mamba_out',
+  'ladder_and_ablation',
   'negative_ledger',
   'cross_scale',
+  'roofline_shape',
 ]);
 
 const ACCENT_LABEL_COLOR: Record<string, string> = {
@@ -166,7 +165,7 @@ export function App() {
               WaveSR
             </span>
             <span className="text-[12px] font-mono-code font-medium text-[#64748B]">
-              RealSR V3 ×2 · 13 页 / 5 min
+              RealSR V3 ×2 · 10 页 / 5 min
             </span>
           </button>
 
@@ -403,7 +402,7 @@ export function App() {
             <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F0]">
               <div>
                 <h2 className="font-hei-display text-[20px] font-extrabold text-[#0F172A]">
-                  全片概览（13 页五分钟主讲 + 3 页 Q&A 备查）
+                  全片概览（10 页五分钟主讲 + 4 页 Q&A 备查）
                 </h2>
                 <p className="text-[12.5px] text-[#64748B] mt-0.5">
                   点击任意页面立即跳转 · 按 Esc 关闭

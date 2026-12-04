@@ -1,253 +1,163 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ROOFLINE_POINTS, UNET_SHAPE_COMPARE } from '../../data/slidesData';
 
-export const RooflineShapeChart: React.FC<{ id?: string; className?: string }> = ({ id, className = '' }) => {
-  const [hoveredPt, setHoveredPt] = useState<string | null>(null);
-  const [hoveredLvl, setHoveredLvl] = useState<number | null>(null);
+const F_SANS = "'HarmonyOS Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif";
+const F_MONO = "'JetBrains Mono', 'Consolas', monospace";
 
-  // Left Panel: RTX 4090 Roofline (Log-Log)
-  const lX0 = 76;
-  const lY0 = 58;
-  const lW = 508;
-  const lH = 270;
-  const logXMin = Math.log10(5);
-  const logXMax = Math.log10(26000);
-  const logYMin = Math.log10(3.2);
-  const logYMax = Math.log10(250);
-  const xLog = (ai: number) => lX0 + ((Math.log10(ai) - logXMin) / (logXMax - logXMin)) * lW;
-  const yLog = (tf: number) => lY0 + lH - ((Math.log10(tf) - logYMin) / (logYMax - logYMin)) * lH;
+export const RooflineShapeChart: React.FC<{ id?: string; className?: string }> = ({
+  id,
+  className = '',
+}) => {
+  // Left panel: RTX 4090 Roofline (log10 AI: 1 to 4.5, TFLOP/s: 0 to 70)
+  const rx = 74;
+  const ry = 76;
+  const rw = 468;
+  const rh = 248;
+  const minLog = 1.0;
+  const maxLog = 4.4;
+  const maxTf = 70;
+  const toX = (ai: number) => rx + ((Math.log10(ai) - minLog) / (maxLog - minLog)) * rw;
+  const toY = (tf: number) => ry + rh - (Math.min(tf, maxTf) / maxTf) * rh;
 
-  const ridgeX = xLog(164);
-  const ridgeY = yLog(165.2);
-  const memStartAI = 3.2 / 1.008;
-  const memStartX = xLog(Math.max(5, memStartAI));
-  const memStartY = yLog(Math.max(5, memStartAI) * 1.008);
-
-  // Right Panel: 1:1:2:8 vs 1:2:4:4
-  const rX0 = 678;
-  const rY0 = 86;
-  const rW = 416;
-  const rH = 236;
-  const yPct = (pct: number) => rY0 + rH - (pct / 100) * rH;
-
-  const pointColors: Record<string, string> = {
-    unet_wide: '#143A73',
-    delivery: '#0D6E68',
-    unet_narrow: '#64748B',
-    dit: '#C42B22',
-    mamba: '#B45309',
-  };
-
-  // Carefully hand-tuned non-overlapping label anchor coordinates
-  const labelPos: Record<string, { x: number; y: number; anchor: 'start' | 'end' }> = {
-    unet_wide: { x: xLog(12422) - 16, y: yLog(57.4) - 22, anchor: 'end' },
-    dit: { x: xLog(1962) - 14, y: yLog(50.8) - 4, anchor: 'end' },
-    delivery: { x: xLog(12422) - 16, y: yLog(33.1) + 4, anchor: 'end' },
-    unet_narrow: { x: xLog(6200) - 14, y: yLog(15.3) + 6, anchor: 'end' },
-    mamba: { x: xLog(22) + 14, y: yLog(5.9) - 10, anchor: 'start' },
-  };
+  // Bandwidth slope: 1.008 TB/s => TF = AI * 1.008 / 1000
+  const bwX1 = toX(10);
+  const bwY1 = toY(10 * 1.008 / 1000);
+  const bwX2 = toX(69.4); // reaches 70 TF at AI=69.4
+  const bwY2 = toY(70);
 
   return (
     <svg
       id={id}
       viewBox="0 0 1120 420"
-      className={`w-full h-full select-none ${className}`}
+      className={`block select-none ${className}`}
       role="img"
-      aria-label="RTX 4090 统一口径 Roofline 真机算效与 1:2:4:4 通道推导图"
+      aria-label="RTX 4090 fwd+bwd Roofline 剖析与 1:2:4:4 通道分配"
     >
-      <rect x="0" y="0" width="1120" height="420" fill="#FFFFFF" />
-      <line x1="612" y1="20" x2="612" y2="400" stroke="#E2E8F0" strokeWidth="1.5" />
+      <rect width="1120" height="420" fill="#FFFFFF" />
+      <line x1="572" y1="22" x2="572" y2="398" stroke="#E2E8F0" strokeWidth="1.2" />
 
-      {/* ==================== LEFT: RTX 4090 ROOFLINE ==================== */}
-      <text x="20" y="34" fontSize="18" fontWeight="700" fill="#0F172A" fontFamily="var(--font-sans)">
-        A. RTX 4090 真机 Roofline（fwd+bwd 统一口径）
+      {/* ==================== LEFT PANEL: ROOFLINE ==================== */}
+      <text x="28" y="34" fill="#143A73" fontSize="15.5" fontWeight="800" fontFamily={F_SANS}>
+        RTX 4090 fwd+bwd Roofline 剖析（峰值 165.2 TF · I★ = 164）
+      </text>
+      <text x="28" y="54" fill="#475569" fontSize="12" fontFamily={F_SANS}>
+        卷积与 DiT 均位于计算受限区（AI ≫ I★），GEMM 通道对齐决定 Tensor Core 利用率
       </text>
 
-      {/* Compute-bound region tint */}
-      <rect x={ridgeX} y={lY0} width={lX0 + lW - ridgeX} height={lH} fill="#F8FAFC" />
-      <text x={ridgeX + 10} y={ridgeY + 20} fontSize="13" fontWeight="700" fill="#475569">
-        计算受限区（AI &gt; 164）
-      </text>
+      {/* Compute-bound shaded region */}
+      <rect x={toX(164)} y={ry} width={rx + rw - toX(164)} height={rh} fill="#F8FAFC" />
 
-      {/* Y log ticks */}
-      {[5, 10, 30, 100, 165.2].map((tf) => {
-        const y = yLog(tf);
+      {/* Horizontal grid */}
+      {[0, 20, 40, 60].map((tf) => {
+        const y = toY(tf);
         return (
           <g key={tf}>
-            <line x1={lX0} y1={y} x2={lX0 + lW} y2={y} stroke="#E2E8F0" strokeWidth="1" />
-            <text x={lX0 - 10} y={y + 4.5} textAnchor="end" fontSize="13" fill="#475569" fontFamily="var(--font-mono)">
-              {tf === 165.2 ? '165' : tf}
+            <line x1={rx} y1={y} x2={rx + rw} y2={y} stroke="#E2E8F0" strokeWidth="1" />
+            <text x={rx - 10} y={y + 4} textAnchor="end" fill="#64748B" fontSize="11.5" fontFamily={F_MONO}>
+              {tf}
             </text>
           </g>
         );
       })}
+      <text x={rx - 44} y={ry - 8} fill="#475569" fontSize="11" fontWeight="700" fontFamily={F_SANS}>
+        实测 TFLOP/s
+      </text>
 
-      {/* X log ticks */}
+      {/* Vertical ticks */}
       {[10, 100, 1000, 10000].map((ai) => {
-        const x = xLog(ai);
+        const x = toX(ai);
         return (
           <g key={ai}>
-            <line x1={x} y1={lY0} x2={x} y2={lY0 + lH} stroke="#E2E8F0" strokeWidth="1" />
-            <text x={x} y={lY0 + lH + 22} textAnchor="middle" fontSize="13" fontWeight="600" fill="#334155" fontFamily="var(--font-mono)">
-              10{ai === 10 ? '¹' : ai === 100 ? '²' : ai === 1000 ? '³' : '⁴'}
+            <line x1={x} y1={ry} x2={x} y2={ry + rh} stroke="#F1F5F9" strokeWidth="1" />
+            <text x={x} y={ry + rh + 19} textAnchor="middle" fill="#475569" fontSize="11" fontFamily={F_MONO}>
+              {ai}
             </text>
           </g>
         );
       })}
-
-      {/* Ridge line */}
-      <line x1={ridgeX} y1={lY0} x2={ridgeX} y2={lY0 + lH} stroke="#C42B22" strokeWidth="1.5" strokeDasharray="5 4" />
-      <text x={ridgeX - 8} y={lY0 + 36} textAnchor="end" fontSize="13" fontWeight="700" fill="#C42B22" fontFamily="var(--font-mono)">
-        I★=164
+      <text x={rx + rw / 2} y={ry + rh + 38} textAnchor="middle" fill="#475569" fontSize="11.5" fontWeight="600" fontFamily={F_SANS}>
+        算术强度 AI（FLOP / Byte，对数坐标）
       </text>
 
-      {/* Roofline ceiling */}
-      <polyline
-        points={`${memStartX},${memStartY} ${ridgeX},${ridgeY} ${lX0 + lW},${ridgeY}`}
-        fill="none"
-        stroke="#143A73"
-        strokeWidth="2.8"
-      />
-      <text x={lX0 + lW - 4} y={ridgeY - 8} textAnchor="end" fontSize="13" fontWeight="700" fill="#143A73" fontFamily="var(--font-mono)">
-        BF16 峰值 165.2 TFLOPS · 1008 GB/s
+      {/* Ridge line I* = 164 */}
+      <line x1={toX(164)} y1={ry} x2={toX(164)} y2={ry + rh} stroke="#0D6E68" strokeWidth="1.4" strokeDasharray="5 4" />
+      <text x={toX(164) + 6} y={ry + 16} fill="#0D6E68" fontSize="11" fontWeight="800" fontFamily={F_MONO}>
+        拐点 I★ = 164 (计算受限区 →)
       </text>
 
-      {/* Data points + clean non-overlapping labels */}
+      {/* Bandwidth slope */}
+      <line x1={bwX1} y1={bwY1} x2={bwX2} y2={bwY2} stroke="#94A3B8" strokeWidth="2" />
+
+      {/* Data points */}
       {ROOFLINE_POINTS.map((pt) => {
-        const cx = xLog(pt.ai);
-        const cy = yLog(pt.tflops);
-        const col = pointColors[pt.group];
-        const pos = labelPos[pt.group];
-        const active = hoveredPt === pt.short;
-
+        const cx = toX(pt.ai);
+        const cy = toY(pt.tflops);
+        const col =
+          pt.group === 'unet_wide'
+            ? '#143A73'
+            : pt.group === 'dit'
+            ? '#C42B22'
+            : pt.group === 'delivery'
+            ? '#0D6E68'
+            : '#64748B';
+        const dx = -12;
+        const dy = pt.group === 'unet_wide' ? -14 : pt.group === 'dit' ? 18 : pt.group === 'delivery' ? -4 : -4;
         return (
-          <g
-            key={pt.short}
-            onMouseEnter={() => setHoveredPt(pt.short)}
-            onMouseLeave={() => setHoveredPt(null)}
-            style={{ cursor: 'pointer' }}
-          >
-            <circle cx={cx} cy={cy} r={active ? 8.5 : 6.5} fill={col} stroke="#FFFFFF" strokeWidth="2.2" />
-            <text x={pos.x} y={pos.y} textAnchor={pos.anchor} fontSize="13.8" fontWeight="700" fill={col}>
-              {pt.short} ({pt.group === 'mamba' ? '≥' : ''}{pt.mfu}%)
+          <g key={pt.short}>
+            <circle cx={cx} cy={cy} r="6.5" fill={col} stroke="#FFFFFF" strokeWidth="1.8" />
+            <text x={cx + dx} y={cy + dy} textAnchor="end" fill={col} fontSize="12" fontWeight="800" fontFamily={F_SANS}>
+              {pt.short} · {pt.mfu.toFixed(1)}%
             </text>
-            <text x={pos.x} y={pos.y + 17} textAnchor={pos.anchor} fontSize="12" fill="#475569" fontFamily="var(--font-mono)">
-              {pt.group === 'dit' ? '31.7 img/s · 64% n²' : pt.note}
+            <text x={cx + dx} y={cy + dy + 15} textAnchor="end" fill="#475569" fontSize="10.5" fontFamily={F_MONO}>
+              {pt.tflops.toFixed(1)} TF · {pt.note}
             </text>
           </g>
         );
       })}
 
-      {/* Axes */}
-      <line x1={lX0} y1={lY0} x2={lX0} y2={lY0 + lH} stroke="#0F172A" strokeWidth="1.5" />
-      <line x1={lX0} y1={lY0 + lH} x2={lX0 + lW} y2={lY0 + lH} stroke="#0F172A" strokeWidth="1.5" />
-      <text x={lX0 + lW / 2} y="376" textAnchor="middle" fontSize="13.5" fontWeight="600" fill="#334155">
-        算术强度 Arithmetic Intensity (FLOP / byte)
+      <line x1={rx} y1={ry} x2={rx} y2={ry + rh} stroke="#334155" strokeWidth="1.2" />
+      <line x1={rx} y1={ry + rh} x2={rx + rw} y2={ry + rh} stroke="#334155" strokeWidth="1.2" />
+
+      {/* ==================== RIGHT PANEL: CHANNEL SHAPE ==================== */}
+      <text x="598" y="34" fill="#143A73" fontSize="15.5" fontWeight="800" fontFamily={F_SANS}>
+        1:2:4:4 通道分配（64 / 128 / 256 / 256）
       </text>
-      <text x="22" y={lY0 + lH / 2} textAnchor="middle" fontSize="13.5" fontWeight="600" fill="#334155" transform={`rotate(-90 22 ${lY0 + lH / 2})`}>
-        实测 TFLOPS
-      </text>
-      <text x="20" y="404" fontSize="13" fontWeight="700" fill="#0D6E68">
-        U-Net b128 (34.7%) &gt; DiT-S (30.8%)；交付 b64 单图仅 141.6 vs 1604.6 GFLOP（快 7.4×）
+      <text x="598" y="54" fill="#475569" fontSize="12" fontFamily={F_SANS}>
+        消除旧 1:1:2:8 在 16² 瓶颈层堆砌 91.4% 参数的结构浪费
       </text>
 
-      {/* ==================== RIGHT: 1:2:4:4 ANALYTICAL CHANNEL DERIVATION ==================== */}
-      <text x="640" y="34" fontSize="18" fontWeight="700" fill="#0F172A" fontFamily="var(--font-sans)">
-        B. 标度律推导 c_l · s_l = 8192 → 1:2:4:4
-      </text>
-
-      {/* Inline Legend */}
-      <rect x="640" y="48" width="14" height="14" fill="#94A3B8" rx="2" />
-      <text x="660" y="60" fontSize="13.5" fontWeight="600" fill="#475569">
-        旧 1:1:2:8 (36.9M · L4 占 91.4%)
-      </text>
-      <rect x="910" y="48" width="14" height="14" fill="#0D6E68" rx="2" />
-      <text x="930" y="60" fontSize="13.5" fontWeight="700" fill="#0D6E68">
-        1:2:4:4 (18.7M)
-      </text>
-
-      {/* Gridlines */}
-      {[0, 25, 50, 75, 100].map((tick) => {
-        const y = yPct(tick);
+      {UNET_SHAPE_COMPARE.map((row, idx) => {
+        const y = 84 + idx * 66;
+        const x0 = 708;
+        const maxBar = 290;
+        const oldW = Math.max(4, (row.old1128 / 100) * maxBar);
+        const newW = Math.max(8, (row.opt1244 / 100) * maxBar);
         return (
-          <g key={tick}>
-            <line x1={rX0} y1={y} x2={rX0 + rW} y2={y} stroke="#E2E8F0" strokeWidth="1" />
-            <text x={rX0 - 10} y={y + 4.5} textAnchor="end" fontSize="13" fill="#475569" fontFamily="var(--font-mono)">
-              {tick}%
-            </text>
-          </g>
-        );
-      })}
-
-      {/* Grouped Bars */}
-      {UNET_SHAPE_COMPARE.map((row, i) => {
-        const slotW = rW / UNET_SHAPE_COMPARE.length;
-        const barW = 32;
-        const cx = rX0 + i * slotW + slotW / 2;
-        const yOld = yPct(row.old1128);
-        const yOpt = yPct(row.opt1244);
-        const active = hoveredLvl === i;
-
-        return (
-          <g
-            key={row.level}
-            onMouseEnter={() => setHoveredLvl(i)}
-            onMouseLeave={() => setHoveredLvl(null)}
-            style={{ cursor: 'pointer' }}
-          >
-            <rect
-              x={cx - barW - 3}
-              y={yOld}
-              width={barW}
-              height={rY0 + rH - yOld}
-              fill={active ? '#64748B' : '#94A3B8'}
-              rx="2.5"
-            />
-            <text
-              x={cx - barW / 2 - 3}
-              y={yOld - 7}
-              textAnchor="middle"
-              fontSize="13"
-              fontWeight="600"
-              fill="#475569"
-              fontFamily="var(--font-mono)"
-            >
-              {row.old1128}%
-            </text>
-
-            <rect
-              x={cx + 3}
-              y={yOpt}
-              width={barW}
-              height={rY0 + rH - yOpt}
-              fill={active ? '#09524D' : '#0D6E68'}
-              rx="2.5"
-            />
-            <text
-              x={cx + barW / 2 + 3}
-              y={yOpt - 7}
-              textAnchor="middle"
-              fontSize="13.5"
-              fontWeight="700"
-              fill="#0D6E68"
-              fontFamily="var(--font-mono)"
-            >
-              {row.opt1244}%
-            </text>
-
-            <text x={cx} y={rY0 + rH + 22} textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#0F172A" fontFamily="var(--font-mono)">
+          <g key={row.level}>
+            <text x="598" y={y + 18} fill="#0F172A" fontSize="12.5" fontWeight="800" fontFamily={F_MONO}>
               {row.level}
             </text>
-            <text x={cx} y={rY0 + rH + 42} textAnchor="middle" fontSize="13" fontWeight="600" fill="#143A73" fontFamily="var(--font-mono)">
+            <text x="598" y={y + 36} fill="#0D6E68" fontSize="11" fontWeight="700" fontFamily={F_MONO}>
               FLOPs {row.flopsPct}%
+            </text>
+            <rect x={x0} y={y + 4} width={oldW} height="15" fill="#94A3B8" rx="1.5" />
+            <text x={x0 + oldW + 8} y={y + 16} fill="#64748B" fontSize="11.5" fontFamily={F_MONO}>
+              旧 {row.old1128.toFixed(1)}%
+            </text>
+            <rect x={x0} y={y + 24} width={newW} height="17" fill="#143A73" rx="1.5" />
+            <text x={x0 + newW + 8} y={y + 37} fill="#143A73" fontSize="12" fontWeight="800" fontFamily={F_MONO}>
+              新 {row.opt1244.toFixed(1)}%
             </text>
           </g>
         );
       })}
 
-      <line x1={rX0} y1={rY0 + rH} x2={rX0 + rW} y2={rY0 + rH} stroke="#0F172A" strokeWidth="1.5" />
-      <text x="640" y="404" fontSize="13.2" fill="#475569" fontFamily="var(--font-mono)">
-        P∝Σc² · F∝Σc²s² · M∝Σcs² → 前三级算力各稳 30.8%
+      <rect x="598" y="352" width="494" height="48" fill="#EFF6FF" stroke="#93C5FD" strokeWidth="1" rx="2" />
+      <text x="612" y="373" fill="#143A73" fontSize="12" fontWeight="800" fontFamily={F_SANS}>
+        好的归纳偏置同样构造出好的硬件计算结构
+      </text>
+      <text x="612" y="391" fill="#1E3A8A" fontSize="11.2" fontFamily={F_SANS}>
+        b128 (34.7% MFU) 验证卷积硬件潜力；b64 (20.0% MFU, 233 img/s) 为实际交付点
       </text>
     </svg>
   );

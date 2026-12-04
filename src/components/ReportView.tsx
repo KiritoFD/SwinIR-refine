@@ -258,7 +258,7 @@ export const ReportView: React.FC = () => {
             TECHNICAL REPORT · COMPLETE EXPERIMENT ARCHIVE
           </p>
           <h1 className="mt-1.5 font-hei-display text-[26px] font-bold text-[#14181F]">
-            RealSR V3 ×2 完整实验报告全文
+            WaveSR：面向真实超分辨率的空间—频域归纳偏置设计
           </h1>
         </div>
         <div className="flex items-center gap-5 text-[13px] shrink-0">

@@ -30,18 +30,18 @@ export const ChartGalleryView: React.FC<ChartGalleryViewProps> = ({ onJumpToSlid
       <header className="pb-6 border-b border-[#E2E8F0] flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <p className="text-[11.5px] tracking-[0.1em] uppercase text-[#143A73] font-bold">
-            CLASSROOM-GRADE VECTOR FIGURES · 11 DEDICATED PLATES
+            CLASSROOM-GRADE VECTOR FIGURES · 10 DEDICATED PLATES
           </p>
           <h1 className="mt-1.5 font-hei-display text-[28px] font-extrabold text-[#0F172A]">
-            精修图表图谱（11 幅大字号零重叠矢量重绘）
+            精修图表图谱（7 幅主讲核心图 + 3 幅附录备查图）
           </h1>
           <p className="mt-1.5 text-[14px] text-[#475569] max-w-2xl leading-relaxed">
-            全部 11 组核心图表均基于项目 <span className="font-mono-code text-[12.5px]">RESULT_LEDGER.md</span> 与{' '}
-            <span className="font-mono-code text-[12.5px]">docs/INFRA.md</span> 原始实验数据重绘，纯白底黑体大字号彻底消除重叠，并同步以 2× 高清 PNG 嵌入 PPTX。
+            全部 10 组图表均基于项目 <span className="font-mono-code text-[12.5px]">RESULT_LEDGER.md</span> 与{' '}
+            <span className="font-mono-code text-[12.5px]">docs/INFRA.md</span> 原始实验数据重绘，纯白底鸿蒙黑体零重叠排版，并同步以 2× 高清 PNG 嵌入 PPTX 与 Word 报告。
           </p>
         </div>
         <div className="text-[12.5px] text-[#64748B] font-mono-code tabular-nums shrink-0">
-          共 11 幅独立矢量图 · 支持交互读数与 SVG 导出
+          共 10 幅独立矢量图 · 支持 SVG 导出
         </div>
       </header>
 

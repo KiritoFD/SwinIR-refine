@@ -42,3 +42,11 @@ OS-lab/
 .vscode/
 .tmp_sync.sh
 
+# web build, dependencies & local runtime caches
+node_modules/
+dist/
+.playwright-cli/
+.aistudio/
+.workbuddy-ai/
+.env
+.env.local

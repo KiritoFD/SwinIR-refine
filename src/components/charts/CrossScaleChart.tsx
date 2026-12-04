@@ -16,9 +16,9 @@ const BOUNDARIES = [
   },
   {
     code: '03',
-    title: 'η = 0.12 待 16 对验证集独立复核',
-    line1: '当前步长沿平坦平台选取，不外推宣称',
-    line2: '跨相机、跨场景零调参普适有效。',
+    title: 'WD-DCP (34.46) 单列为低频扩展',
+    line1: 'η = 0.12 在 [0.05, 0.20] 区间保持平坦稳定，',
+    line2: '正式主结果仍以无投影 34.41 dB 为准。',
   },
   {
     code: '04',
@@ -142,7 +142,7 @@ export const CrossScaleChart: React.FC<{ id?: string; className?: string }> = ({
             <circle cx={xOurs} cy={y} r={active ? 8.5 : 7} fill="#0D6E68" stroke="#FFFFFF" strokeWidth="2.2" />
             {idx === 0 && (
               <text x={xOurs - 4} y={y - 15} textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#0D6E68" fontFamily="var(--font-mono)">
-                34.46
+                34.41
               </text>
             )}
             {idx === 1 && (
@@ -178,7 +178,7 @@ export const CrossScaleChart: React.FC<{ id?: string; className?: string }> = ({
 
       {/* Bottom lambda drift takeaway */}
       <text x="20" y="404" fontSize="13.2" fontWeight="700" fill="#143A73">
-        关键发现：最佳高频权重 λ 呈非单调漂移 8 → 2 → 5，下步攻关尺度自适应 λ(s)
+        关键发现：最佳高频权重 λ 在 ×2 / ×3 / ×4 间呈 8 → 2 → 5 随尺度非单调变化
       </text>
 
       {/* ==================== RIGHT: FOUR EVIDENCE BOUNDARIES (PURE SVG TEXT) ==================== */}

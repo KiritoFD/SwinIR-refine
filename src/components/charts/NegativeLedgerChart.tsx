@@ -48,13 +48,13 @@ export const NegativeLedgerChart: React.FC<{ id?: string; className?: string }> 
       </text>
 
       {/* Vertical gridlines */}
-      {[27, 29, 31, 33, 34.46].map((tick) => {
+      {[27, 29, 31, 33, 34.41].map((tick) => {
         const x = xVal(tick);
         return (
           <g key={tick}>
             <line x1={x} y1={startY - 6} x2={x} y2={startY + NEGATIVE_ROUTES.length * rowH} stroke="#E2E8F0" strokeWidth="1" />
             <text x={x} y={startY + NEGATIVE_ROUTES.length * rowH + 18} textAnchor="middle" fontSize="12.5" fill="#475569" fontFamily="var(--font-mono)">
-              {tick === 34.46 ? '34.46' : tick}
+              {tick === 34.41 ? '34.41' : tick}
             </text>
           </g>
         );
