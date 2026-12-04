@@ -3,34 +3,34 @@
 
 @layer base {
   :root {
-    --font-serif: "Noto Serif SC", Georgia, "Times New Roman", serif;
-    --font-sans: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-display: "HarmonyOS Sans SC", "HarmonyOS Sans", "Noto Sans SC", "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", "Heiti SC", sans-serif;
+    --font-sans: "HarmonyOS Sans SC", "HarmonyOS Sans", "Noto Sans SC", "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", "Heiti SC", sans-serif;
+    --font-mono: "JetBrains Mono", "HarmonyOS Sans SC", "Noto Sans SC", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    /* Museum Editorial Academic Palette */
-    --paper: #F8F7F4;
+    /* Crisp Classroom White Academic Palette */
+    --bg-page: #F5F7FA;
     --surface: #FFFFFF;
-    --surface-subtle: #F1EFEA;
-    --ink: #14181F;
-    --ink-body: #333C4A;
-    --ink-muted: #656E7C;
-    --rule: #E0DDD5;
-    --cobalt: #163A70;
-    --teal: #0F6B66;
-    --vermilion: #B83227;
-    --obsidian: #0D1520;
-    --brass: #D4A24C;
+    --surface-subtle: #F8FAFC;
+    --ink: #0F172A;
+    --ink-body: #1E293B;
+    --ink-muted: #475569;
+    --rule: #CBD5E1;
+    --rule-soft: #E2E8F0;
+    --navy: #143A73;
+    --teal: #0D6E68;
+    --crimson: #C42B22;
+    --amber: #B45309;
   }
 
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: var(--paper);
+    background-color: var(--bg-page);
     color: var(--ink);
   }
 
-  .font-serif-editorial {
-    font-family: var(--font-serif);
+  .font-hei-display {
+    font-family: var(--font-display);
   }
 
   .font-mono-code {
@@ -53,15 +53,15 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CFCBC0;
+  background: #CBD5E1;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #A5A095;
+  background: #94A3B8;
 }
 
-/* KaTeX clean scaling inside editorial text */
+/* KaTeX clean scaling inside text */
 .katex {
   font-size: 1.02em;
 }
@@ -77,7 +77,7 @@
 @keyframes slideReveal {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -86,7 +86,7 @@
 }
 
 .animate-slide-reveal {
-  animation: slideReveal 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slideReveal 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

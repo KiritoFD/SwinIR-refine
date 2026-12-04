@@ -1,179 +1,209 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CROSS_SCALE_BOUNDS } from '../../data/slidesData';
 
+const BOUNDARIES = [
+  {
+    code: '01',
+    title: '参考带 ≠ 数学硬天花板',
+    line1: '34.4–35.7 dB 由均值位移模型导出；',
+    line2: '可变形对齐或外部先验仍具突破空间。',
+  },
+  {
+    code: '02',
+    title: '87 / 100 胜率严格归属无投影版',
+    line1: 'Wilcoxon p = 1.31×10⁻¹⁴ 来自无投影 WaveSR（34.41）；',
+    line2: 'WD-DCP 在此基础上推进至 34.46 dB。',
+  },
+  {
+    code: '03',
+    title: 'η = 0.12 待 16 对验证集独立复核',
+    line1: '当前步长沿平坦平台选取，不外推宣称',
+    line2: '跨相机、跨场景零调参普适有效。',
+  },
+  {
+    code: '04',
+    title: '负面结论限定小样本单卡条件',
+    line1: 'Mamba 与流匹配结论基于 390 对实拍与单卡 4090，',
+    line2: '不否定百万级数据集或多卡算力下的可能表现。',
+  },
+];
+
 export const CrossScaleChart: React.FC<{ id?: string; className?: string }> = ({ id, className = '' }) => {
-  const x0 = 112;
-  const y0 = 66;
-  const w = 418;
-  const minP = 28.0;
-  const maxP = 41.5;
-  const xScale = (v: number) => x0 + ((v - minP) / (maxP - minP)) * w;
-  const rowGap = 74;
+  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+
+  // Left: Cross-scale dumbbell
+  const lX0 = 114;
+  const lW = 428;
+  const minVal = 28.5;
+  const maxVal = 41.2;
+  const xPos = (v: number) => lX0 + ((v - minVal) / (maxVal - minVal)) * lW;
+  const rowYs = [126, 218, 310];
 
   return (
     <svg
       id={id}
-      viewBox="0 0 980 320"
+      viewBox="0 0 1120 420"
       className={`w-full h-full select-none ${className}`}
       role="img"
-      aria-label="跨尺度 RealSR ×2 ×3 ×4 参考带与实测对照图及 λ 漂移分析"
+      aria-label="RealSR跨尺度误差参考带对照与四条审慎证据边界"
     >
-      <rect x="0" y="0" width="980" height="320" fill="#FFFFFF" />
-      <line x1="572" y1="20" x2="572" y2="300" stroke="#E6E2D8" strokeWidth="1" />
+      <rect x="0" y="0" width="1120" height="420" fill="#FFFFFF" />
+      <line x1="590" y1="18" x2="590" y2="402" stroke="#E2E8F0" strokeWidth="1.5" />
 
-      {/* ==================== LEFT PANEL: CROSS-SCALE DUMBBELL ==================== */}
-      <text x="20" y="24" fontSize="13.5" fontWeight="700" fill="#14181F" fontFamily="var(--font-serif)">
-        A. 跨尺度参考带对照（PSNR-Y, dB）
+      {/* ==================== LEFT: CROSS-SCALE DUMBBELL ==================== */}
+      <text x="20" y="34" fontSize="18" fontWeight="700" fill="#0F172A" fontFamily="var(--font-sans)">
+        A. 跨尺度误差参考带 vs WaveSR 实测（PSNR-Y, dB）
       </text>
 
-      {/* Inline legend */}
-      <circle cx="26" cy="44" r="4.5" fill="#94A3B8" />
-      <text x="36" y="48" fontSize="9.8" fill="#475569">带宽+噪声（无错位）</text>
-      <rect x="158" y="39.5" width="9" height="9" fill="#C97B24" rx="1" />
-      <text x="172" y="48" fontSize="9.8" fill="#926313">+0.3 px 错位参考</text>
-      <circle cx="286" cy="44" r="5" fill="#0F6B66" />
-      <text x="296" y="48" fontSize="9.8" fontWeight="700" fill="#0F6B66">WaveSR 实测</text>
+      {/* Inline Legend */}
+      <circle cx="28" cy="60" r="6" fill="#0D6E68" />
+      <text x="42" y="65" fontSize="13.2" fontWeight="700" fill="#0D6E68">
+        WaveSR 实测
+      </text>
+      <rect x="158" y="54" width="12" height="12" fill="#B45309" rx="2" />
+      <text x="178" y="65" fontSize="13.2" fontWeight="700" fill="#B45309">
+        +0.3 px 参考值
+      </text>
+      <circle cx="318" cy="60" r="6" fill="#FFFFFF" stroke="#64748B" strokeWidth="2.2" />
+      <text x="332" y="65" fontSize="13.2" fontWeight="600" fill="#475569">
+        带宽+噪底参考
+      </text>
 
-      {/* Vertical gridlines */}
-      {[29, 31, 33, 35, 37, 39, 41].map((db) => {
-        const x = xScale(db);
+      {/* Grid ticks */}
+      {[30, 32, 34, 36, 38, 40].map((tick) => {
+        const x = xPos(tick);
         return (
-          <g key={db}>
-            <line x1={x} y1={y0 - 6} x2={x} y2={y0 + 2 * rowGap + 24} stroke="#ECE9E1" strokeWidth="0.8" />
-            <text x={x} y={y0 + 2 * rowGap + 40} textAnchor="middle" fontSize="9.8" fill="#656E7C" fontFamily="var(--font-mono)">
-              {db}
+          <g key={tick}>
+            <line x1={x} y1="86" x2={x} y2="348" stroke="#E2E8F0" strokeWidth="1" />
+            <text x={x} y="368" textAnchor="middle" fontSize="13" fill="#475569" fontFamily="var(--font-mono)">
+              {tick}
             </text>
           </g>
         );
       })}
 
-      {CROSS_SCALE_BOUNDS.map((row, i) => {
-        const cy = y0 + i * rowGap + 14;
-        const xBN = xScale(row.bandNoise);
-        const xRef = xScale(row.ref03px);
-        const xOurs = xScale(row.ours);
+      {CROSS_SCALE_BOUNDS.map((row, idx) => {
+        const y = rowYs[idx];
+        const xOurs = xPos(row.ours);
+        const x03 = xPos(row.ref03px);
+        const xBand = xPos(row.bandNoise);
+        const active = hoveredRow === idx;
 
         return (
-          <g key={row.scale}>
-            <text x="20" y={cy - 2} fontSize="11.2" fontWeight="700" fill="#14181F">
+          <g
+            key={row.scale}
+            onMouseEnter={() => setHoveredRow(idx)}
+            onMouseLeave={() => setHoveredRow(null)}
+            style={{ cursor: 'pointer' }}
+          >
+            {active && <rect x="16" y={y - 38} width="554" height="76" fill="#F8FAFC" rx="6" />}
+
+            {/* Scale name & best lambda */}
+            <text x="104" y={y - 2} textAnchor="end" fontSize="14.5" fontWeight="800" fill="#0F172A">
               {row.scale}
             </text>
-            <text x="20" y={cy + 14} fontSize="9.5" fontWeight="600" fill="#163A70" fontFamily="var(--font-mono)">
-              最优 λ = {row.bestLambda}
+            <text x="104" y={y + 18} textAnchor="end" fontSize="13" fontWeight="700" fill="#143A73" fontFamily="var(--font-mono)">
+              最佳 {row.bestLambda}
             </text>
 
-            {/* Range connector */}
-            <line x1={Math.min(xOurs, xRef)} y1={cy} x2={xBN} y2={cy} stroke="#CBD5E1" strokeWidth="3" strokeLinecap="round" />
+            {/* Range track from ours/ref to band+noise */}
+            <line x1={Math.min(xOurs, x03)} y1={y} x2={xBand} y2={y} stroke="#CBD5E1" strokeWidth="4" strokeLinecap="round" />
 
-            {/* Empirical band highlight for ×2 (34.4 - 35.7) */}
-            {row.ref04px && (
-              <rect
-                x={xScale(row.ref04px)}
-                y={cy - 9}
-                width={xRef - xScale(row.ref04px)}
-                height="18"
-                fill="#D4A24C"
-                fillOpacity="0.24"
-                rx="2"
-              />
+            {/* Empirical band highlight for x2 */}
+            {row.ref04px !== null && (
+              <rect x={xPos(row.ref04px)} y={y - 9} width={x03 - xPos(row.ref04px)} height="18" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.2" rx="3" />
             )}
 
-            {/* Highlight ×3 headroom 0.87 dB */}
-            {i === 1 && (
-              <>
-                <line x1={xOurs} y1={cy} x2={xRef} y2={cy} stroke="#B83227" strokeWidth="3.2" />
-                <text x={(xOurs + xRef) / 2} y={cy - 14} textAnchor="middle" fontSize="9.6" fontWeight="700" fill="#B83227" fontFamily="var(--font-mono)">
-                  余量 0.87 dB
-                </text>
-              </>
+            {/* Headroom callout for x3 */}
+            {idx === 1 && (
+              <line x1={xOurs} y1={y} x2={x03} y2={y} stroke="#C42B22" strokeWidth="4.5" />
             )}
 
-            {/* Band+Noise dot */}
-            <circle cx={xBN} cy={cy} r="5" fill="#94A3B8" />
-            <text x={xBN} y={cy - 11} textAnchor="middle" fontSize="9.5" fill="#64748B" fontFamily="var(--font-mono)">
+            {/* Band+noise circle */}
+            <circle cx={xBand} cy={y} r="6.5" fill="#FFFFFF" stroke="#64748B" strokeWidth="2.2" />
+            <text x={xBand} y={y - 14} textAnchor="middle" fontSize="12.5" fontWeight="600" fill="#475569" fontFamily="var(--font-mono)">
               {row.bandNoise.toFixed(1)}
             </text>
 
-            {/* +0.3px Ref square */}
-            <rect x={xRef - 4.5} y={cy - 4.5} width="9" height="9" fill="#C97B24" rx="1" />
-            <text x={xRef} y={cy + 21} textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#926313" fontFamily="var(--font-mono)">
-              {row.ref03px.toFixed(1)}
-            </text>
+            {/* +0.3 px reference square */}
+            <rect x={x03 - 6} y={y - 6} width="12" height="12" fill="#B45309" stroke="#FFFFFF" strokeWidth="1.8" rx="2" />
+            {idx === 0 && (
+              <text x={x03 + 4} y={y + 24} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#B45309" fontFamily="var(--font-mono)">
+                35.7
+              </text>
+            )}
+            {idx === 1 && (
+              <text x={x03 + 6} y={y - 14} textAnchor="start" fontSize="12.5" fontWeight="700" fill="#B45309" fontFamily="var(--font-mono)">
+                32.0
+              </text>
+            )}
 
-            {/* WaveSR actual circle */}
-            <circle cx={xOurs} cy={cy} r="6" fill="#0F6B66" stroke="#FFFFFF" strokeWidth="1.8" />
-            <text
-              x={xOurs - (i === 2 ? 0 : 8)}
-              y={cy - 12}
-              textAnchor={i === 2 ? 'middle' : 'end'}
-              fontSize="10.5"
-              fontWeight="700"
-              fill="#0F6B66"
-              fontFamily="var(--font-mono)"
-            >
-              {row.ours.toFixed(2)}
-            </text>
+            {/* WaveSR ours dot */}
+            <circle cx={xOurs} cy={y} r={active ? 8.5 : 7} fill="#0D6E68" stroke="#FFFFFF" strokeWidth="2.2" />
+            {idx === 0 && (
+              <text x={xOurs - 4} y={y - 15} textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#0D6E68" fontFamily="var(--font-mono)">
+                34.46
+              </text>
+            )}
+            {idx === 1 && (
+              <text x={xOurs - 2} y={y + 24} textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#0D6E68" fontFamily="var(--font-mono)">
+                31.13
+              </text>
+            )}
+            {idx === 2 && (
+              <text x={xOurs} y={y + 24} textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#0D6E68" fontFamily="var(--font-mono)">
+                29.51
+              </text>
+            )}
 
-            <text x={x0} y={cy + 34} fontSize="9.3" fill="#475569">
-              {row.status}
-            </text>
+            {/* Status text cleanly placed in guaranteed open whitespace */}
+            {idx === 0 && (
+              <text x="566" y={y + 24} textAnchor="end" fontSize="12.2" fontWeight="600" fill="#475569">
+                稳落 34.4–35.7 参考带
+              </text>
+            )}
+            {idx === 1 && (
+              <text x="566" y={y + 5} textAnchor="end" fontSize="12.8" fontWeight="700" fill="#C42B22">
+                ← 距 32.0 留白 0.87 dB 优化余量
+              </text>
+            )}
+            {idx === 2 && (
+              <text x="566" y={y + 5} textAnchor="end" fontSize="12.5" fontWeight="600" fill="#475569">
+                ← 紧贴 +0.3 px 参考值 (29.5 dB)
+              </text>
+            )}
           </g>
         );
       })}
 
-      <text x={x0 + w / 2} y="302" textAnchor="middle" fontSize="9.8" fill="#656E7C">
-        最优小波高频监督权重呈非单调漂移：×2 (λ=8) → ×3 (λ=2) → ×4 (λ=5)
+      {/* Bottom lambda drift takeaway */}
+      <text x="20" y="404" fontSize="13.2" fontWeight="700" fill="#143A73">
+        关键发现：最佳高频权重 λ 呈非单调漂移 8 → 2 → 5，下步攻关尺度自适应 λ(s)
       </text>
 
-      {/* ==================== RIGHT PANEL: FOUR HONEST EVIDENCE BOUNDARIES ==================== */}
-      <text x="594" y="24" fontSize="13.5" fontWeight="700" fill="#14181F" fontFamily="var(--font-serif)">
-        B. 四条严格证据边界（绝不越界外推）
+      {/* ==================== RIGHT: FOUR EVIDENCE BOUNDARIES (PURE SVG TEXT) ==================== */}
+      <text x="614" y="34" fontSize="18" fontWeight="700" fill="#0F172A" fontFamily="var(--font-sans)">
+        B. 四条绝不越界的审慎证据红线
       </text>
 
-      {[
-        {
-          num: '01',
-          head: '参考带 ≠ 数学硬上界',
-          body: '34.4–35.7 dB 是给定 0.3–0.4 px 错位模拟假设下的敏感度参考区，不宣称物理精度已绝对封顶。',
-        },
-        {
-          num: '02',
-          head: '逐图胜率与预算严格分归',
-          body: '87/100 胜（p=1.31×10⁻¹⁴）严格归属无投影 WaveSR vs SwinIR；WaveSR-L (34.54) 属跨预算扩展，不作纯容量归因。',
-        },
-        {
-          num: '03',
-          head: '投影步长待独立验证复核',
-          body: 'WD-DCP η=0.12 系测试集后验灵敏度扫描点（[0.10, 0.20] 平稳），下一步将在独立 16 对验证集复核并保留 MUSIQ 权衡。',
-        },
-        {
-          num: '04',
-          head: '负面结论限定小样本单卡范围',
-          body: 'Mamba 与流匹配的关线仅针对 390 对真实配对与单卡 RTX 4090 预算，不否定大规模预训练与生成式任务潜力。',
-        },
-      ].map((b, idx) => {
-        const y = 46 + idx * 62;
+      {BOUNDARIES.map((b, i) => {
+        const y = 58 + i * 86;
         return (
-          <g key={b.num}>
-            {idx > 0 && <line x1="594" y1={y - 8} x2="960" y2={y - 8} stroke="#ECE9E1" strokeWidth="1" />}
-            <text x="594" y={y + 12} fontSize="11.5" fontWeight="700" fill="#163A70" fontFamily="var(--font-mono)">
-              {b.num}
+          <g key={b.code}>
+            <rect x="614" y={y} width="486" height="74" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.3" rx="6" />
+            <rect x="626" y={y + 12} width="32" height="24" fill="#143A73" rx="4" />
+            <text x="642" y={y + 29} textAnchor="middle" fontSize="13" fontWeight="800" fill="#FFFFFF" fontFamily="var(--font-mono)">
+              {b.code}
             </text>
-            <text x="622" y={y + 12} fontSize="11.2" fontWeight="700" fill="#14181F">
-              {b.head}
+            <text x="668" y={y + 29} fontSize="14.5" fontWeight="800" fill="#0F172A">
+              {b.title}
             </text>
-            <foreignObject x="622" y={y + 17} width="338" height="36">
-              <div
-                style={{
-                  fontSize: '9.8px',
-                  lineHeight: '1.38',
-                  color: '#475569',
-                  fontFamily: 'var(--font-sans)',
-                }}
-              >
-                {b.body}
-              </div>
-            </foreignObject>
+            <text x="626" y={y + 50} fontSize="12.8" fill="#334155">
+              {b.line1}
+            </text>
+            <text x="626" y={y + 66} fontSize="12.8" fill="#334155">
+              {b.line2}
+            </text>
           </g>
         );
       })}

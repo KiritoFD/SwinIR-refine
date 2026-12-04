@@ -123,7 +123,7 @@ export const ReportView: React.FC = () => {
             <h1
               key={idx}
               id={block.id}
-              className="font-serif-editorial text-[26px] lg:text-[30px] font-bold text-[#14181F] leading-snug mb-4"
+              className="font-hei-display text-[26px] lg:text-[30px] font-bold text-[#14181F] leading-snug mb-4"
             >
               {renderInlineRich(block.text)}
             </h1>
@@ -134,7 +134,7 @@ export const ReportView: React.FC = () => {
             <h2
               key={idx}
               id={block.id}
-              className="font-serif-editorial text-[20px] font-bold text-[#14181F] mt-10 mb-3 pt-6 border-t border-[#E0DDD5] scroll-mt-20"
+              className="font-hei-display text-[20px] font-bold text-[#14181F] mt-10 mb-3 pt-6 border-t border-[#E0DDD5] scroll-mt-20"
             >
               {renderInlineRich(block.text)}
             </h2>
@@ -145,7 +145,7 @@ export const ReportView: React.FC = () => {
             <h3
               key={idx}
               id={block.id}
-              className="font-serif-editorial text-[16.5px] font-semibold text-[#163A70] mt-6 mb-2 scroll-mt-20"
+              className="font-hei-display text-[16.5px] font-semibold text-[#163A70] mt-6 mb-2 scroll-mt-20"
             >
               {renderInlineRich(block.text)}
             </h3>
@@ -257,7 +257,7 @@ export const ReportView: React.FC = () => {
           <p className="text-[11px] tracking-[0.14em] uppercase text-[#163A70] font-semibold">
             TECHNICAL REPORT · COMPLETE EXPERIMENT ARCHIVE
           </p>
-          <h1 className="mt-1.5 font-serif-editorial text-[26px] font-bold text-[#14181F]">
+          <h1 className="mt-1.5 font-hei-display text-[26px] font-bold text-[#14181F]">
             RealSR V3 ×2 完整实验报告全文
           </h1>
         </div>
