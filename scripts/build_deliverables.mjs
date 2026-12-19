@@ -86,7 +86,7 @@ async function buildPptx() {
   pptx.title = '面向二维物理逆问题的真实图像超分辨率重建：WaveSR 架构设计与单卡工程实践';
   pptx.subject = 'Computer Vision 课程项目汇报 · RealSR V3 ×2';
 
-  const TOTAL = 14;
+  const TOTAL = 16;
 
   function addHeader(slide, section, title, subtitle, pageNum, isAppendix = false) {
     slide.background = { color: C.bg };
@@ -1215,7 +1215,7 @@ async function buildPptx() {
         margin: 0,
       }
     );
-    s.addText('感谢各位老师和同学聆听 · 欢迎提问（后附 3 页 Q&A 备查附录）', {
+    s.addText('正文接续：DiT / Mamba 真实输出 → 已发表基线实拍对比 → 12 组统一协议全局结果', {
       x: 0.65,
       y: 6.94,
       w: 9.5,
@@ -1252,7 +1252,7 @@ async function buildPptx() {
       'Q&A 备查附录 A · 评测协议与复现入口',
       '严格无泄漏数据划分、A-strict 全图协议与核心复现命令',
       '提交基线 fa57004 · 单一真相源：docs/results/RESULT_LEDGER.md 与 docs/INFRA.md',
-      12,
+      14,
       true
     );
 
@@ -1328,7 +1328,7 @@ async function buildPptx() {
       'Q&A 备查附录 B · 原型机制收敛与视觉对比',
       '零初始化消除冷启动跌落，典型实拍场景边缘锯齿明显改善',
       '阶段 A 本地留存原型检查点定性佐证（声明：仅作机制验证，不替代正文 WaveSR 100 对定量评价）',
-      13,
+      15,
       true
     );
 
@@ -1352,17 +1352,17 @@ async function buildPptx() {
   }
 
   // ------------------------------------------------------------------
-  // SLIDE 14: Q&A APPENDIX C — FULL 12-MODEL LEDGER & TEAM
+  // SLIDE 14: MAIN RESULTS — FULL 12-MODEL LEDGER & TEAM
   // ------------------------------------------------------------------
   {
     const s = pptx.addSlide();
     addHeader(
       s,
-      'Q&A 备查附录 C · 12 组全量台账与团队分工',
-      '统一 A-strict 协议 12 组模型完整指标与四位成员协作贡献',
+      '正文 · 全局量化对比 · 12 组模型',
+      '统一 A-strict 协议下 12 组模型完整指标对比',
       'PSNR 保留 2 位小数、SSIM 保留 4 位小数 · 明确区分零预训练、3.2M 预训练与跨预算扩展',
-      14,
-      true
+      13,
+      false
     );
 
     const ledgerRows = [
@@ -1454,8 +1454,54 @@ async function buildPptx() {
       }
     );
 
-    s.addNotes('Q&A 备查附录 C：12 组全量统一协议定量台账与四位成员协作分工。');
+    s.addNotes('正文最后一页：12 组模型在统一 A-strict 协议下的全量指标与预算分层。');
   }
+
+  // Main-body visual comparison: current WaveSR versus the DiT and Mamba checkpoints.
+  {
+    const s = pptx.addSlide();
+    addHeader(
+      s,
+      '正文 · DiT / Mamba 真实图像对比',
+      '同一张 RealSR 测试图：WaveSR 细节恢复优于 DiT 与 Mamba',
+      'Canon_045 · 同一 ×2 输入 · 局部放大 · 100 对官方评测 checkpoint',
+      14,
+      false
+    );
+    s.addImage({
+      path: path.join(PUB_FIGS, 'ppt_charts', 'wavesr_visual_best_canon045.png'),
+      ...fitBox(path.join(PUB_FIGS, 'ppt_charts', 'wavesr_visual_best_canon045.png'), 0.58, 1.48, 12.17, 5.34),
+    });
+    s.addNotes('同一真实测试图的局部视觉对比。WaveSR / DiT / Mamba 的单图 PSNR-Y 分别为 33.60 / 32.37 / 31.61 dB。');
+  }
+
+  // Main-body visual outputs from retrained published SR baselines.
+  {
+    const s = pptx.addSlide();
+    const imagePath = path.join(PUB_FIGS, 'ppt_charts', 'published_baselines_visual_canon045.png');
+    addHeader(
+      s,
+      '正文 · 已发表基线实拍对比',
+      '经典超分基线在同一真实测试图上的输出',
+      'EDSR · VDSR · RCAN · RDN · SwinIR · HAT-L · SRFormer · WaveSR',
+      15,
+      false
+    );
+    s.addImage({ path: imagePath, ...fitBox(imagePath, 0.58, 1.48, 12.17, 5.34) });
+    s.addNotes('官方架构代码重训并在 Canon_045 同图上使用 D4 TTA 推理；数字为单图 PSNR-Y，正式比较仍以 100 对汇总表为准。');
+  }
+
+  // Keep global metrics and visual comparisons in the main body, before Q&A appendices.
+  const bodyAndAppendixOrder = [
+    ...Array.from({ length: 10 }, (_, i) => i),
+    14, // WaveSR vs DiT / Mamba visual comparison
+    15, // Published-baseline visual comparison
+    12, // Full global 12-model comparison table
+    10, // Q&A appendix A
+    11, // Q&A appendix B
+    13, // Q&A appendix D
+  ];
+  pptx._slides = bodyAndAppendixOrder.map((index) => pptx._slides[index]);
 
   const outPath = path.join(ROOT, 'RealSR_真实超分_论文汇报.pptx');
   await pptx.writeFile({ fileName: outPath });
@@ -1915,5 +1961,7 @@ function syncPublicAssets() {
 }
 
 await buildPptx();
-await buildDocx();
-syncPublicAssets();
+if (process.env.PPT_ONLY !== '1') {
+  await buildDocx();
+  syncPublicAssets();
+}
