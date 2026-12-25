@@ -1,0 +1,89 @@
+{
+  "version": "smoke3",
+  "scale": 2,
+  "note": "One A_phi per camera. train_pixel --calib takes the file for the camera being trained; a single global operator would average two different optical chains.",
+  "per_camera": {
+    "canon": {
+      "rung": "D1",
+      "version": "smoke3-canon",
+      "psf_sigma_r": 1.0712507963180542,
+      "psf_sigma_t": 1.1654605865478516,
+      "psf_theta": 0.43395665287971497,
+      "field": {},
+      "photometric_gain": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "photometric_bias": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_camera": {
+        "canon": {
+          "psf_sigma_r": 1.0712507963180542,
+          "psf_sigma_t": 1.1654605865478516,
+          "psf_theta": 0.43395665287971497,
+          "val_error": 0.021086060907691717
+        }
+      },
+      "val_error": 0.021086060907691717,
+      "train_error": 0.0301528163254261,
+      "per_bin_error": {},
+      "n_params": 3,
+      "notes": "single isotropic Gaussian PSF per camera | ACCEPTED (val improved)",
+      "rejected": [
+        "D2: field coefficients ~0 (dormant, not field dependence)"
+      ]
+    },
+    "nikon": {
+      "rung": "D1",
+      "version": "smoke3-nikon",
+      "psf_sigma_r": 0.9531899094581604,
+      "psf_sigma_t": 0.9831008911132812,
+      "psf_theta": 0.11798243224620819,
+      "field": {},
+      "photometric_gain": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "photometric_bias": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_camera": {
+        "nikon": {
+          "psf_sigma_r": 0.9531899094581604,
+          "psf_sigma_t": 0.9831008911132812,
+          "psf_theta": 0.11798243224620819,
+          "val_error": 0.02042865054681897
+        }
+      },
+      "val_error": 0.02042865054681897,
+      "train_error": 0.020784537540748715,
+      "per_bin_error": {},
+      "n_params": 3,
+      "notes": "single isotropic Gaussian PSF per camera | ACCEPTED (val improved)",
+      "rejected": [
+        "D2: field coefficients ~0 (dormant, not field dependence)"
+      ]
+    }
+  },
+  "summary": {
+    "canon": {
+      "rung": "D1",
+      "val_error": 0.021086060907691717,
+      "psf_sigma_r": 1.0712507963180542,
+      "psf_sigma_t": 1.1654605865478516
+    },
+    "nikon": {
+      "rung": "D1",
+      "val_error": 0.02042865054681897,
+      "psf_sigma_r": 0.9531899094581604,
+      "psf_sigma_t": 0.9831008911132812
+    }
+  }
+}

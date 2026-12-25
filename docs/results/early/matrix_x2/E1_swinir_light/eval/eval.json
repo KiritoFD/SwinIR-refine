@@ -1,0 +1,93 @@
+{
+  "ckpt": "experiments\\matrix_x2\\E1_swinir_light\\ckpt_best.pt",
+  "scale": 2,
+  "n": 12,
+  "psnr": 31.06798796691771,
+  "ssim": 0.8860216786464056,
+  "per_image": [
+    {
+      "name": "Canon_001_LR2.png",
+      "scale": 2,
+      "psnr": 33.09931671286919,
+      "ssim": 0.9328690767288208,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_001_LR2.png"
+    },
+    {
+      "name": "Canon_009_LR2.png",
+      "scale": 2,
+      "psnr": 31.338813201306465,
+      "ssim": 0.9119333624839783,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_009_LR2.png"
+    },
+    {
+      "name": "Canon_017_LR2.png",
+      "scale": 2,
+      "psnr": 30.924725609831416,
+      "ssim": 0.8918817043304443,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_017_LR2.png"
+    },
+    {
+      "name": "Canon_025_LR2.png",
+      "scale": 2,
+      "psnr": 34.46214617932377,
+      "ssim": 0.9382064938545227,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_025_LR2.png"
+    },
+    {
+      "name": "Canon_033_LR2.png",
+      "scale": 2,
+      "psnr": 31.104777101409514,
+      "ssim": 0.8799026012420654,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_033_LR2.png"
+    },
+    {
+      "name": "Canon_041_LR2.png",
+      "scale": 2,
+      "psnr": 25.669102201274132,
+      "ssim": 0.804529070854187,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_041_LR2.png"
+    },
+    {
+      "name": "Canon_049_LR2.png",
+      "scale": 2,
+      "psnr": 29.471257665364522,
+      "ssim": 0.8868530988693237,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_049_LR2.png"
+    },
+    {
+      "name": "Nikon_007_LR2.png",
+      "scale": 2,
+      "psnr": 30.935768836976997,
+      "ssim": 0.8918251991271973,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_007_LR2.png"
+    },
+    {
+      "name": "Nikon_015_LR2.png",
+      "scale": 2,
+      "psnr": 30.816643031586253,
+      "ssim": 0.8740936517715454,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_015_LR2.png"
+    },
+    {
+      "name": "Nikon_023_LR2.png",
+      "scale": 2,
+      "psnr": 31.406259115255697,
+      "ssim": 0.7946314215660095,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_023_LR2.png"
+    },
+    {
+      "name": "Nikon_031_LR2.png",
+      "scale": 2,
+      "psnr": 32.908474169483156,
+      "ssim": 0.9406160116195679,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_031_LR2.png"
+    },
+    {
+      "name": "Nikon_039_LR2.png",
+      "scale": 2,
+      "psnr": 30.6785717783314,
+      "ssim": 0.8849184513092041,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_039_LR2.png"
+    }
+  ]
+}

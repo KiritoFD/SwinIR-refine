@@ -50,3 +50,10 @@ dist/
 .workbuddy-ai/
 .env
 .env.local
+
+# Local report build products
+/docs/report/tex/main.aux
+/docs/report/tex/main.pdf
+/docs/report/tex/main.toc
+/docs/report/tex/main.synctex.gz
+.pytest_cache/

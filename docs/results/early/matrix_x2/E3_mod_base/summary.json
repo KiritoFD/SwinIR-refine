@@ -1,0 +1,8 @@
+{
+  "id": "E3_mod_base",
+  "arch": "mod",
+  "model_size": "base",
+  "params_m": 4.12,
+  "best_psnr": 29.689550048046,
+  "note": "ModSwinIR-base 4.12M UWCL (reused prior run)"
+}

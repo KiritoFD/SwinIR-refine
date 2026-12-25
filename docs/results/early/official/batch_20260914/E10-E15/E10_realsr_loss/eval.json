@@ -1,0 +1,283 @@
+{
+  "protocol": "RealSR official Test.m (Y limited-range uint8, crop=0, modcrop=4)",
+  "paper": "Cai et al., Toward Real-World Single Image Super-Resolution, ICCV 2019",
+  "ckpt": "experiments\\improve\\E10_realsr_loss_15k\\ckpt_best.pt",
+  "scale": 2,
+  "n": 30,
+  "psnr_y": 33.85894557276725,
+  "ssim_y": 0.9111513409279655,
+  "psnr_rgb": 31.94818949754376,
+  "ssim_rgb": 0.8992066030448475,
+  "per_image": [
+    {
+      "psnr_y": 36.51134468416598,
+      "ssim_y": 0.9514575644294286,
+      "psnr_rgb": 34.87465400498475,
+      "ssim_rgb": 0.9414154430022016,
+      "name": "Canon_001_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_001_LR2.png"
+    },
+    {
+      "psnr_y": 34.8972318996027,
+      "ssim_y": 0.9541473425514178,
+      "psnr_rgb": 31.31386998991303,
+      "ssim_rgb": 0.943384958230337,
+      "name": "Canon_004_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_004_LR2.png"
+    },
+    {
+      "psnr_y": 35.29456547071321,
+      "ssim_y": 0.9339738269673165,
+      "psnr_rgb": 33.44256779254495,
+      "ssim_rgb": 0.9215969024795412,
+      "name": "Canon_007_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_007_LR2.png"
+    },
+    {
+      "psnr_y": 36.51946822374662,
+      "ssim_y": 0.9529212815390893,
+      "psnr_rgb": 34.609365020477,
+      "ssim_rgb": 0.9462661293941882,
+      "name": "Canon_010_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_010_LR2.png"
+    },
+    {
+      "psnr_y": 31.96026730590276,
+      "ssim_y": 0.9087713498949225,
+      "psnr_rgb": 30.34802394403206,
+      "ssim_rgb": 0.8991444589305143,
+      "name": "Canon_013_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_013_LR2.png"
+    },
+    {
+      "psnr_y": 30.801658103140777,
+      "ssim_y": 0.9081355031977848,
+      "psnr_rgb": 29.211492448295147,
+      "ssim_rgb": 0.9011739399757565,
+      "name": "Canon_016_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_016_LR2.png"
+    },
+    {
+      "psnr_y": 34.77098943643347,
+      "ssim_y": 0.9516215654036638,
+      "psnr_rgb": 33.11963580893297,
+      "ssim_rgb": 0.9463434310328879,
+      "name": "Canon_019_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_019_LR2.png"
+    },
+    {
+      "psnr_y": 38.27420129059943,
+      "ssim_y": 0.9583652400590607,
+      "psnr_rgb": 36.21889009752941,
+      "ssim_rgb": 0.9508424261398863,
+      "name": "Canon_022_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_022_LR2.png"
+    },
+    {
+      "psnr_y": 38.26362077214218,
+      "ssim_y": 0.9620585169793878,
+      "psnr_rgb": 35.27830606286989,
+      "ssim_rgb": 0.9554306573145203,
+      "name": "Canon_025_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_025_LR2.png"
+    },
+    {
+      "psnr_y": 35.10293199936597,
+      "ssim_y": 0.9370799081565018,
+      "psnr_rgb": 33.23815289399103,
+      "ssim_rgb": 0.9284340237322855,
+      "name": "Canon_028_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_028_LR2.png"
+    },
+    {
+      "psnr_y": 35.082554265865895,
+      "ssim_y": 0.9394395297766616,
+      "psnr_rgb": 33.22295521412643,
+      "ssim_rgb": 0.9310758337328805,
+      "name": "Canon_031_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_031_LR2.png"
+    },
+    {
+      "psnr_y": 33.26293226891222,
+      "ssim_y": 0.8479493446948587,
+      "psnr_rgb": 31.543447483950903,
+      "ssim_rgb": 0.8281477216900681,
+      "name": "Canon_034_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_034_LR2.png"
+    },
+    {
+      "psnr_y": 29.96290505648767,
+      "ssim_y": 0.8216577485646437,
+      "psnr_rgb": 28.468841405010735,
+      "ssim_rgb": 0.8006112017121703,
+      "name": "Canon_037_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_037_LR2.png"
+    },
+    {
+      "psnr_y": 32.76855406884403,
+      "ssim_y": 0.9080528767181691,
+      "psnr_rgb": 29.62769502816155,
+      "ssim_rgb": 0.8925950058490087,
+      "name": "Canon_040_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_040_LR2.png"
+    },
+    {
+      "psnr_y": 37.084595528948185,
+      "ssim_y": 0.955533524114104,
+      "psnr_rgb": 35.453807518308764,
+      "ssim_rgb": 0.9481208451737083,
+      "name": "Canon_043_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_043_LR2.png"
+    },
+    {
+      "psnr_y": 36.03374847991235,
+      "ssim_y": 0.9232694324373899,
+      "psnr_rgb": 34.2990055890754,
+      "ssim_rgb": 0.9112590153043704,
+      "name": "Canon_046_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_046_LR2.png"
+    },
+    {
+      "psnr_y": 33.13012545823615,
+      "ssim_y": 0.9529436570690613,
+      "psnr_rgb": 30.50379456141104,
+      "ssim_rgb": 0.9460836888765065,
+      "name": "Canon_049_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Canon\\Test\\2\\Canon_049_LR2.png"
+    },
+    {
+      "psnr_y": 32.247805105449885,
+      "ssim_y": 0.9361077453072866,
+      "psnr_rgb": 30.381899253925162,
+      "ssim_rgb": 0.9284471614354469,
+      "name": "Nikon_002_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_002_LR2.png"
+    },
+    {
+      "psnr_y": 30.46014122122738,
+      "ssim_y": 0.8860547304219412,
+      "psnr_rgb": 28.899886844128222,
+      "ssim_rgb": 0.8733458813932007,
+      "name": "Nikon_005_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_005_LR2.png"
+    },
+    {
+      "psnr_y": 36.53601371510245,
+      "ssim_y": 0.9472159015462271,
+      "psnr_rgb": 34.96041682008918,
+      "ssim_rgb": 0.9391671926867861,
+      "name": "Nikon_008_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_008_LR2.png"
+    },
+    {
+      "psnr_y": 36.00099020226707,
+      "ssim_y": 0.9611060021727726,
+      "psnr_rgb": 33.648230218504494,
+      "ssim_rgb": 0.9554437530634792,
+      "name": "Nikon_011_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_011_LR2.png"
+    },
+    {
+      "psnr_y": 28.846792843602152,
+      "ssim_y": 0.8450958451476476,
+      "psnr_rgb": 27.481160888527434,
+      "ssim_rgb": 0.8314121837448356,
+      "name": "Nikon_014_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_014_LR2.png"
+    },
+    {
+      "psnr_y": 36.67249709081938,
+      "ssim_y": 0.9572888078875724,
+      "psnr_rgb": 35.05847160428644,
+      "ssim_rgb": 0.950337631351309,
+      "name": "Nikon_017_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_017_LR2.png"
+    },
+    {
+      "psnr_y": 28.068763601081454,
+      "ssim_y": 0.7167483565425625,
+      "psnr_rgb": 26.73538505508869,
+      "ssim_rgb": 0.678888140562727,
+      "name": "Nikon_020_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_020_LR2.png"
+    },
+    {
+      "psnr_y": 33.26119643092768,
+      "ssim_y": 0.829899676975764,
+      "psnr_rgb": 31.838052632983928,
+      "ssim_rgb": 0.8001025883184032,
+      "name": "Nikon_023_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_023_LR2.png"
+    },
+    {
+      "psnr_y": 30.025311532514856,
+      "ssim_y": 0.757433824756327,
+      "psnr_rgb": 28.56288144322963,
+      "ssim_rgb": 0.7314643805453269,
+      "name": "Nikon_026_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_026_LR2.png"
+    },
+    {
+      "psnr_y": 32.99735238824688,
+      "ssim_y": 0.9222319811752868,
+      "psnr_rgb": 31.12376283252853,
+      "ssim_rgb": 0.9130119244426653,
+      "name": "Nikon_029_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_029_LR2.png"
+    },
+    {
+      "psnr_y": 34.13925481547703,
+      "ssim_y": 0.9279986161655361,
+      "psnr_rgb": 31.910068210839306,
+      "ssim_rgb": 0.9141829416910361,
+      "name": "Nikon_032_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_032_LR2.png"
+    },
+    {
+      "psnr_y": 36.16161652749371,
+      "ssim_y": 0.9788443576628635,
+      "psnr_rgb": 34.13451311505966,
+      "ssim_rgb": 0.9753652765239028,
+      "name": "Nikon_035_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_035_LR2.png"
+    },
+    {
+      "psnr_y": 30.628937395787986,
+      "ssim_y": 0.9011361695237122,
+      "psnr_rgb": 28.936451143506794,
+      "ssim_rgb": 0.8931033530154812,
+      "name": "Nikon_038_LR2.png",
+      "scale": 2,
+      "lr": "data\\RealSR(V3)\\Nikon\\Test\\2\\Nikon_038_LR2.png"
+    }
+  ]
+}

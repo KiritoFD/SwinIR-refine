@@ -1,0 +1,893 @@
+\documentclass[UTF8,fontset=none,a4paper,10pt]{ctexart}
+
+% ----------------------------------------------------------------------
+% 1. 页面几何与紧凑排版参数
+% ----------------------------------------------------------------------
+\usepackage{geometry}
+\geometry{
+  a4paper,
+  left=1.40cm,
+  right=1.40cm,
+  top=1.35cm,
+  bottom=1.35cm,
+  headheight=19pt,
+  headsep=7pt,
+  footskip=14pt
+}
+
+% ----------------------------------------------------------------------
+% 2. 字体与数学渲染（全静态 OTF/TTF + unicode-math）
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+
+\setmainfont{TeX Gyre TermesX}
+\setsansfont{TeX Gyre Heros}[Scale=0.92]
+\setmonofont{JetBrains Mono}[Scale=0.80]
+\setmathfont{TeX Gyre Termes Math}
+
+\setCJKmainfont{FandolSong-Regular.otf}[
+  BoldFont   = FandolSong-Bold.otf,
+  ItalicFont = FandolKai-Regular.otf
+]
+\setCJKsansfont{Microsoft YaHei}[
+  BoldFont = Microsoft YaHei Bold
+]
+\setCJKmonofont{FandolHei-Regular.otf}[Scale=0.88]
+
+\linespread{1.15}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{1.4pt}
+\setlength{\emergencystretch}{1.5em}
+
+% ----------------------------------------------------------------------
+% 3. 配色系统（与报告内嵌图表严格统一）
+% ----------------------------------------------------------------------
+\usepackage[table]{xcolor}
+\definecolor{Navy}{HTML}{13315C}       % 主色：深海蓝
+\definecolor{NavyLight}{HTML}{1F4E8C}  % 副蓝
+\definecolor{Teal}{HTML}{0E6F68}       % 强调色：青绿（Haar / 纯 U-Net）
+\definecolor{Amber}{HTML}{B45309}      % 警示/探索色：琥珀棕（WD-DCP / 协议）
+\definecolor{Crimson}{HTML}{B91C1C}    % 缺口/负收益：绯红
+\definecolor{Slate}{HTML}{475569}      % 正文次级文字
+\definecolor{Muted}{HTML}{64748B}      % 页眉页脚 / 图注灰
+\definecolor{RuleGray}{HTML}{CBD5E1}   % 细分隔线
+\definecolor{IceBg}{HTML}{F1F5FA}      % 浅冰蓝底色
+\definecolor{TealBg}{HTML}{EEF7F6}     % 浅青绿底色
+\definecolor{AmberBg}{HTML}{FFFBEB}    % 浅琥珀底色
+\definecolor{AmberBorder}{HTML}{D97706}
+\definecolor{RowAlt}{HTML}{F8FAFC}     % 表格斑马纹
+\definecolor{CodeBg}{HTML}{F4F7FB}     % 代码块底色
+
+% ----------------------------------------------------------------------
+% 4. 图形、表格、盒子、代码与超链接
+% ----------------------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{methods/}{results/}}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{alltt}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NavyLight,
+  urlcolor=Teal,
+  citecolor=Navy,
+  pdftitle={WaveSR：面向真实超分辨率的空间—频域归纳偏置设计},
+  pdfauthor={肖阳 · 谢志得 · 曲泽阳 · 房天乐},
+  pdfsubject={RealSR V3 x2 统一官方全图评测实验报告}
+}
+
+% 浮动体紧凑间距
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\floatsep}{4.5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{4.2pt plus 1.5pt minus 1.5pt}
+\setlength{\abovecaptionskip}{2.8pt}
+\setlength{\belowcaptionskip}{1.2pt}
+
+% 图表题注样式
+\DeclareCaptionFont{caplabel}{\sffamily\bfseries\color{Navy}}
+\DeclareCaptionFont{captext}{\sffamily\color{Slate}}
+\captionsetup{
+  font=footnotesize,
+  labelfont=caplabel,
+  textfont=captext,
+  labelsep=quad,
+  skip=3pt
+}
+\captionsetup[table]{position=above,skip=2.5pt}
+
+% 列表紧凑间距
+\setlist[itemize]{leftmargin=1.5em,itemsep=1.0pt,topsep=1.8pt,parsep=0pt,label={\color{Navy}\rule[0.35ex]{0.35ex}{0.35ex}}}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=1.2pt,topsep=1.8pt,parsep=0pt,label={\sffamily\bfseries\color{Navy}\arabic*.}}
+
+% 标题格式：简洁科技报告风（深海蓝左色块 + 底部细线，防止孤立标题）
+\titleformat{\section}
+  {\needspace{5\baselineskip}\sffamily\bfseries\fontsize{11.4}{13.6}\selectfont\color{Navy}}
+  {\colorbox{Navy}{\makebox[1.4em][c]{\color{white}\fontsize{9.4}{11.2}\selectfont\thesection}}}
+  {0.55em}
+  {}
+  [\vspace{-0.38em}{\color{RuleGray}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{7.5pt plus 2pt minus 1pt}{3.2pt}
+
+\titleformat{\subsection}
+  {\needspace{3.5\baselineskip}\sffamily\bfseries\fontsize{9.7}{11.8}\selectfont\color{NavyLight}}
+  {\thesubsection}
+  {0.5em}
+  {}
+\titlespacing*{\subsection}{0pt}{5pt plus 1.2pt minus 1pt}{1.8pt}
+
+% 表格辅助列类型（垂直居中，紧凑表头）
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}m{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}m{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{Z}{>{\centering\arraybackslash}X}
+
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\setlength{\extrarowheight}{0pt}
+\renewcommand{\arraystretch}{1.05}
+\newcommand{\thcell}[1]{\sffamily\bfseries\color{Navy}\rule[-0.45ex]{0pt}{2.1ex}#1}
+\AtBeginEnvironment{tabularx}{\linespread{1.0}\selectfont}
+
+% 紧凑公式间距
+\AtBeginDocument{
+  \setlength{\abovedisplayskip}{4pt plus 1.2pt minus 1.2pt}
+  \setlength{\belowdisplayskip}{4pt plus 1.2pt minus 1.2pt}
+  \setlength{\abovedisplayshortskip}{2pt plus 1pt}
+  \setlength{\belowdisplayshortskip}{2pt plus 1pt}
+}
+
+% 页眉页脚
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{7.5}{9}\selectfont\color{Muted}WaveSR：面向真实超分辨率的空间—频域归纳偏置设计}
+\fancyhead[R]{\sffamily\fontsize{7.5}{9}\selectfont\color{Muted}RealSR V3 $\times$2 $\cdot$ 官方全图评测实验报告}
+\fancyfoot[C]{\sffamily\fontsize{7.5}{9}\selectfont\color{Muted}第 \thepage\ 页\ /\ 共 \pageref{LastPage}\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
+
+% 自定义强调盒子
+\newtcolorbox{thesisbox}[1][]{
+  enhanced,
+  colback=IceBg,
+  colframe=Navy,
+  boxrule=0pt,
+  leftrule=2.6pt,
+  arc=1.5pt,
+  left=7pt,right=7pt,top=4pt,bottom=4pt,
+  before skip=3.5pt, after skip=3.5pt,
+  fontupper=\fontsize{8.8}{12.0}\selectfont,
+  #1
+}
+
+\newtcolorbox{notebox}[1][]{
+  enhanced,
+  colback=AmberBg,
+  colframe=AmberBorder,
+  boxrule=0.5pt,
+  leftrule=2.4pt,
+  arc=1.5pt,
+  left=7pt,right=7pt,top=3.5pt,bottom=3.5pt,
+  before skip=3pt, after skip=3pt,
+  fontupper=\fontsize{8.0}{10.9}\selectfont\color{Slate},
+  #1
+}
+
+\newtcolorbox{principlebox}{
+  enhanced,
+  colback=TealBg,
+  colframe=Teal,
+  boxrule=0pt,
+  leftrule=2.6pt,
+  arc=1.5pt,
+  left=8pt,right=8pt,top=4pt,bottom=4pt,
+  before skip=3.5pt, after skip=3.5pt,
+  fontupper=\fontsize{8.8}{11.8}\selectfont
+}
+
+\newtcolorbox{kpicard}[2]{
+  enhanced,
+  colback=#1,
+  colframe=RuleGray,
+  boxrule=0.45pt,
+  arc=2pt,
+  left=5pt,right=5pt,top=3.5pt,bottom=3pt,
+  height=1.18cm,
+  valign=center,
+  halign=center,
+  #2
+}
+
+\newtcolorbox{codebox}{
+  enhanced,
+  colback=CodeBg,
+  colframe=Navy,
+  boxrule=0pt,
+  leftrule=2.2pt,
+  arc=1pt,
+  left=8pt,right=6pt,top=4pt,bottom=4pt,
+  before skip=3.5pt, after skip=3.5pt,
+  fontupper=\ttfamily\fontsize{7.8}{10.4}\selectfont\color{Navy}
+}
+
+% 行内代码与徽标宏
+\newcommand{\code}[1]{\colorbox{IceBg}{\strut\ttfamily\fontsize{7.9}{9.0}\selectfont\color{Navy}#1}}
+\newcommand{\gain}[1]{\textbf{\color{Teal}#1}}
+\newcommand{\loss}[1]{\textbf{\color{Crimson}#1}}
+\newcommand{\hi}[1]{\textbf{\color{Navy}#1}}
+\newcommand{\mk}[1]{\textsuperscript{#1}}
+\newcommand{\figframe}[2][0.91\textwidth]{%
+  \fcolorbox{RuleGray}{white}{\includegraphics[width=#1]{#2}}%
+}
+
+% ======================================================================
+\begin{document}
+\thispagestyle{empty}
+\fontsize{9.2}{12.5}\selectfont
+
+% ----------------------------------------------------------------------
+% 紧凑刊头（无浪费空白封面）
+% ----------------------------------------------------------------------
+\noindent\begin{tikzpicture}
+  \fill[Navy] (0,0) rectangle (\textwidth,0.13);
+\end{tikzpicture}
+
+\vspace{3.5pt}
+\noindent
+{\sffamily\bfseries\fontsize{7.8}{9.5}\selectfont\color{Teal}TECHNICAL REPORT $\cdot$ REALSR V3 $\times$2 $\cdot$ FULL-IMAGE BENCHMARK}\hfill
+{\sffamily\fontsize{7.6}{9.5}\selectfont\color{Muted}2026年12月 $\cdot$ 单卡 RTX 4090 48 GB}
+
+\vspace{2.5pt}
+\noindent{\sffamily\bfseries\fontsize{17.2}{21.5}\selectfont\color{Navy}WaveSR：面向真实超分辨率的空间—频域归纳偏置设计}
+
+\vspace{2.5pt}
+\noindent{\sffamily\fontsize{8.5}{11.2}\selectfont\color{Slate}%
+  \textbf{项目团队：}肖阳 $\cdot$ 谢志得 $\cdot$ 曲泽阳 $\cdot$ 房天乐
+  \quad\textcolor{RuleGray}{|}\quad
+  \textbf{基准任务：}RealSR V3 $\times$2（Canon + Nikon 实拍成对数据）
+  \quad\textcolor{RuleGray}{|}\quad
+  \textbf{复现锚点：}\texttt{commit fa57004}%
+}
+
+\vspace{4.5pt}
+% 4 张核心 KPI 卡片
+\noindent
+\begin{minipage}[t]{0.241\textwidth}
+  \begin{kpicard}{IceBg}{colframe=Navy!55,toprule=1.4pt}
+    {\sffamily\bfseries\fontsize{13.2}{14.8}\selectfont\color{Navy}34.41\,dB}\\[1.2pt]
+    {\sffamily\fontsize{7.1}{8.5}\selectfont\color{Slate}正式主结果（无投影+TTA）}
+  \end{kpicard}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.241\textwidth}
+  \begin{kpicard}{TealBg}{colframe=Teal!55,toprule=1.4pt}
+    {\sffamily\bfseries\fontsize{13.2}{14.8}\selectfont\color{Teal}87 / 100}\\[1.2pt]
+    {\sffamily\fontsize{7.1}{8.5}\selectfont\color{Slate}逐图胜 SwinIR（$p=1.31{\times}10^{-14}$）}
+  \end{kpicard}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.241\textwidth}
+  \begin{kpicard}{IceBg}{colframe=NavyLight!55,toprule=1.4pt}
+    {\sffamily\bfseries\fontsize{13.2}{14.8}\selectfont\color{NavyLight}+0.55\,dB}\\[1.2pt]
+    {\sffamily\fontsize{7.1}{8.5}\selectfont\color{Slate}Stride-1 入口（vs 4$\times$扩参 +0.05）}
+  \end{kpicard}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.241\textwidth}
+  \begin{kpicard}{AmberBg}{colframe=AmberBorder!65,toprule=1.4pt}
+    {\sffamily\bfseries\fontsize{13.2}{14.8}\selectfont\color{Amber}7.4$\times$}\\[1.2pt]
+    {\sffamily\fontsize{7.1}{8.5}\selectfont\color{Slate}训练吞吐 vs DiT-S（233 img/s）}
+  \end{kpicard}
+\end{minipage}
+
+\vspace{3.5pt}
+
+% ----------------------------------------------------------------------
+% 摘要
+% ----------------------------------------------------------------------
+\begin{thesisbox}[title={\sffamily\bfseries\fontsize{8.6}{10.2}\selectfont\color{white}摘要},
+  colbacktitle=Navy, coltitle=white, attach boxed title to top left={yshift=-1mm,xshift=0mm},
+  boxed title style={boxrule=0pt,arc=1pt,left=6pt,right=6pt,top=1.5pt,bottom=1.5pt},
+  top=7.5pt, bottom=4.5pt, before skip=2pt, after skip=3.5pt]
+真实图像超分辨率（Real-World Super-Resolution）受局部光学点扩散函数、采样混叠与亚像素配准残差共同支配，本质上是\textbf{二维物理逆问题}。在真实实拍成对数据规模有限（RealSR V3 训练集仅 390 对）与单卡算力受限的条件下，本研究系统检验了一项核心论点：\textbf{匹配物理特性的归纳偏置，比盲目扩大模型容量和引入复杂序列算子更有效。}
+
+本文沿着“物理诊断 $\to$ 架构与频域设计 $\to$ 光学先验约束 $\to$ 受控实验与边界验证”的逻辑主线，提出 \textbf{WaveSR} 重建框架（核心创新点按方法定位整理于表~\ref{tab:innovations}，不以单因子涨点排序）。在统一官方 100 对全图评测协议下，剥离全部预训练与后处理的\textbf{纯 U-Net 基线}（18.67M，单卡 1.6\,h）达 \textbf{34.17\,dB}，超越同协议从零重训的 7 大经典基线（最高 SwinIR-classical\mk{$\dagger$} 34.02\,dB）。完整 \textbf{WaveSR 正式主结果（无投影 + TTA）}达 \textbf{34.41\,dB}（SSIM-Y 0.9285），在 100 张官方测试图上以 \textbf{87 胜 13 负}领先 SwinIR（Wilcoxon 检验 $p = 1.31 \times 10^{-14}$），训练吞吐为 DiT-S 的 \textbf{7.4$\times$}；叠加基于光学 PSF 先验的低频一致投影（WD-DCP，$\sigma=0.6,\;\eta=0.12$）进一步达 \textbf{34.46\,dB}，全参考感知失真 DISTS 由 $0.1162$ 降至 $0.1135$（高频增量严格为 0.000000，单列为扩展结果）。
+\end{thesisbox}
+
+\begin{table}[H]
+\centering
+\caption{WaveSR 核心创新点与主要研究贡献总览（按问题定位与方法逻辑组织，不以性能提升幅度排序）}\label{tab:innovations}
+\fontsize{7.8}{10.1}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{C{0.7cm} L{3.15cm} L{2.85cm} Y L{1.35cm}}
+\toprule
+\rowcolor{Navy!10}
+\thcell{编号} & \thcell{核心创新点 / 贡献} & \thcell{针对的问题} & \thcell{方法要点与同现有方案的本质差异} & \thcell{定位 / 章节} \\
+\midrule
+\textbf{C1} & \textbf{免训练物理诊断双探针} & 缺少先验依据，盲目改动网络结构 & 以径向频谱功率比（缺口集中于 $1/4$--$1/2$ 倍频程，$0.436$）与亚像素位移/配准残差探针（$0.476\,$px）量化退化特征，直接指导后续架构与损失设计 & 诊断方法\newline 第~\ref{sec:diag}~节 \\
+\rowcolor{RowAlt}
+\textbf{C2} & \textbf{空间—注意力多尺度分工与通道对齐} & 全局 Attention 开销大且缺乏局部先验 & 浅层高分辨率用规则 $3\times 3$ 卷积保精度，仅在 L3/L4 深层置入 Attention（交互量压缩 $16$--$256\times$）；配合 $1{:}2{:}4{:}4$ 通道配比（L4 封顶 256）消除瓶颈参数堆砌 & 架构创新\newline 第~\ref{sec:attention}~节 \\
+\textbf{C3} & \textbf{全分辨率 Stride-1 保相位入口与零初始化残差} & 首层下采样损相位、冷启动易崩塌 & 将低清输入双三次对齐至目标网格，取消首层下采样并在残差输出头零初始化，使网络第 0 步即锚定 Bicubic 底板（$31.73\,$dB），专注学习亚像素结构残差 & 架构创新\newline 第~\ref{sec:inductive}~节 \\
+\rowcolor{RowAlt}
+\textbf{C4} & \textbf{训推解耦的 Haar 频域监督（不拆碎骨干）} & 双路拆频切断交互，像素 $L_1$ 抹平高频 & 保持单路 U-Net 全频段联合建模，仅在训练端引入 2 级正交 Haar 高频子带（HL/LH/HH）监督并剔除 LL，避免拟合双摄曝光与测光漂移；推理零额外开销 & 频域方法\newline 第~\ref{sec:wavelet}~节 \\
+\textbf{C5} & \textbf{光学先验驱动的 WD-DCP 低频一致性投影} & 标准 DCP 抹平高频、非伴随上采样引入偏置 & 结合各向同性高斯 PSF（$\sigma=0.6$）与抗混叠下采样建模，构造精确伴随 $\mathcal{A}^\top$ 并严格冻结 Haar 高频子带（改写 $=0.000000$），仅校正低频曝光/色彩漂移；同步披露场依赖 PSF 不可辨识的负面标定结论 & 物理扩展\newline 第~\ref{sec:wddcp}~节 \\
+\rowcolor{RowAlt}
+\textbf{C6} & \textbf{公平基线重训与负面路线实证边界} & 小样本下 DiT/Mamba 与生成式路线结论不明 & 统一全图评测重训 7 大经典基线；通过受控对照证实在当前条件下 1D 扫描 Mamba、双路拆频、流匹配扩散等均落后卷积方案，沉淀可复现的工程验证流程 & 实证贡献\newline 第~\ref{sec:mamba}--\ref{sec:exp}~节 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ======================================================================
+% 第一章：问题定义与研究框架
+% ======================================================================
+\section{问题定义与研究框架}\label{sec:problem}
+
+\subsection{任务背景与研究动机}
+传统合成超分通常假设低分辨率观测由理想双三次下采样（Bicubic）生成，从而使网络过度依赖固定核的逆卷积记忆。然而在真实相机成像中，低清与高清图像由不同焦距实拍配准获得，包含空间变化的光学模糊、传感器噪声以及不可避免的亚像素配准残差。盲目将面向一维语言或通用文生图任务的大规模全局 Transformer（如 DiT）或一维状态空间模型（如 Mamba）迁移到小样本真实超分，不仅算力代价高昂，还往往因缺乏二维空间局部先验而在有限数据上收敛乏力。
+
+\subsection{数据划分与统一全图评测协议}
+为保证架构对比、基线重训与消融实验口径一致，本研究在 RealSR V3 $\times$2（Canon + Nikon）数据集上执行严格的物理隔离划分与统一全图评测：
+\begin{itemize}
+  \item \textbf{物理隔离划分：}官方训练集经哈希防重后划分为 \textbf{390 对训练图像}与 \textbf{16 对独立验证图像}；\textbf{100 对官方测试图像}全程锁定，严禁参与任何训练或模型权重更新。
+  \item \textbf{统一评测指标：}所有模型均经由同一评测脚本 \code{diffusion/eval\_official.py} 在全图尺度（tile=64, pad=16, modcrop4, shave=0）下计算 limited-range BT.601 Y 通道 PSNR-Y 与 SSIM-Y，并同步采集全参考感知失真 DISTS 及无参考感知指标 MUSIQ、MANIQA（\code{pyiqa}）。
+  \item \textbf{结果分层与口径纪律：}本文严格区分四类对象，且\textbf{不将性能增幅大小等同于创新重要性}：（1）\textbf{创新方法}（表~\ref{tab:innovations} 中的 C1--C5）；（2）\textbf{零预训练等预算对照}（纯 U-Net 与 7 大经典基线，统一 AdamW + $L_1$ + EMA）；（3）\textbf{正式主结果} WaveSR（无投影 + TTA，34.41\,dB）；（4）\textbf{扩展与参考}（WD-DCP 低频投影 34.46\,dB 及跨预算参考 WaveSR-L 34.54\,dB），并将 Muon、BSRGAN 预训练、D4 TTA 与 4 向平移归类为通用训练/推理策略。
+\end{itemize}
+
+\subsection{核心创新组织逻辑}
+区别于“发明全新注意力变体或更复杂小波基”的常规路线，本文的核心思想在于\textbf{用物理诊断确定“把计算放在哪、把分频放在哪、把光学先验约束放在哪”}。全文按表~\ref{tab:innovations} 的逻辑依次展开：先以第~\ref{sec:diag}~节定位真实退化瓶颈（C1），再以第~\ref{sec:attention}--\ref{sec:inductive}~节完成空间感受野与保相位架构设计（C2、C3），接着在第~\ref{sec:wavelet}~节构建训推解耦的 Haar 频域与光学先验投影（C4、C5），最后以第~\ref{sec:mamba}--\ref{sec:exp}~节通过反例验证与 7 大经典基线重训完成闭环实证（C6）。
+
+% ======================================================================
+% 第二章：物理诊断（C1）
+% ======================================================================
+\section{物理诊断（C1）}\label{sec:diag}
+
+在修改任何网络模块之前，我们先通过两组\textbf{免训练物理探针}量化真实超分的退化特征（图~\ref{fig:diag}）。需要明确的是，物理诊断的目标是\textbf{指导归纳偏置与架构设计，而非试图建立严格的数学性能上界}。
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.91\textwidth]{diagnosis_probes.png}
+  \caption{物理诊断免训练探针：径向频谱高频功率缺口（左）与亚像素位移敏感度及局部配准残差（右）。}\label{fig:diag}
+\end{figure}
+
+\subsection{径向频谱功率缺口探针}
+对 RealSR V3 $\times$2 测试集 100 对图像执行二维功率谱的径向倍频程统计，比较基础回归重建与高清真值（GT）在五个空间频率区间上的平均功率比（表~\ref{tab:freq-gap}）。
+
+\begin{table}[H]
+\centering
+\caption{RealSR V3 $\times$2 径向频谱倍频程功率比统计}\label{tab:freq-gap}
+\fontsize{8.0}{10.2}\selectfont
+\begin{tabularx}{0.92\textwidth}{C{3.6cm} C{2.3cm} C{2.8cm} Y}
+\toprule
+\rowcolor{Navy!10}
+\thcell{空间频率区间（cycles/px）} & \thcell{频段语义} & \thcell{预测/真值功率比} & \thcell{诊断结论} \\
+\midrule
+$1/64$--$1/32$ & 极低频 & $1.012$ & 中低频功率基本恢复 \\
+\rowcolor{RowAlt}
+$1/32$--$1/16$ & 低频 & $1.007$ & 中低频功率基本恢复 \\
+$1/16$--$1/8$  & 中低频 & $1.015$ & 中低频功率基本恢复 \\
+\rowcolor{RowAlt}
+$1/8$--$1/4$   & 中高频 & $0.854$ & 开始出现高频衰减 \\
+\rowcolor{Crimson!8}
+\textbf{$1/4$--$1/2$} & \textbf{最高倍频程} & \loss{0.436} & \textbf{核心高频功率缺口} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+进一步在纹理区域执行最优线性增益回归，得到最优全局缩放系数 $a^* = 0.86 < 1$。对照组实验表明，单纯后处理锐化虽可将无参考指标 MUSIQ 虚推至 57.28，但局部纹理相关性反而由 0.608 降至 0.604。这表明模型缺失的是\textbf{真实高频结构信息}而非简单对比度，由此直接引出第~\ref{sec:wavelet}~节的 \textbf{Haar 高频子带监督（C4）}。
+
+\subsection{亚像素位移敏感度与局部配准残差探针}
+为量化空间相位精度对保真度的影响，我们在 \code{diffusion/oracle.py} 中构造了\textbf{三类退化敏感度探针}：传感器噪声（Donoho MAD 估计噪底为 \hi{49.05\,dB}）、理想带宽截断加噪（\hi{40.1\,dB}）以及亚像素平移敏感度曲线（表~\ref{tab:shift}）。
+
+\begin{table}[H]
+\centering
+\caption{模拟亚像素位移对等效重建保真度（PSNR-Y）的影响}\label{tab:shift}
+\fontsize{8.0}{10.2}\selectfont
+\begin{tabularx}{0.88\textwidth}{L{3.9cm} Z Z Z Z Z}
+\toprule
+\rowcolor{Navy!10}
+\thcell{模拟亚像素位移（px）} & $0.2\,$px & \textbf{$0.3\,$px} & \textbf{$0.4\,$px} & $0.5\,$px & $1.0\,$px \\
+\midrule
+等效 PSNR-Y（dB） & $38.12$ & \hi{35.70} & \hi{34.40} & $32.92$ & $27.15$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+可见传感器噪声远非主要瓶颈，而仅 $0.3$--$0.4\,$px 的亚像素位移就会使 PSNR 显著下降并落入 $34.4$--$35.7\,$dB 的经验参考带。进一步对真实图像对进行网格局部配准检验：当网格从 $4 \times 4$ 加密到 $8 \times 8$ 时，局部配准残差由 $0.255\,$px（$14\times$ 估计器噪底）上升至 \loss{0.476\,px}（$27.3\times$ 估计器噪底，径向斜率 $-0.56$），说明真实样本中\textbf{检测到非平滑局部配准残差}。这一发现直接引出第~\ref{sec:inductive}~节的设计原则：网络前端必须在高分辨率目标网格上严格保留亚像素空间精度（\textbf{C3}），避免过早下采样引入额外相位损失。
+
+% ======================================================================
+% 第三章：空间—注意力多尺度分工（C2）
+% ======================================================================
+\section{空间—注意力多尺度分工（C2）}\label{sec:attention}
+
+\subsection{从光学退化的局部性出发}
+真实超分的前向成像退化过程可近似写为空间位置相关的局部加权观测：
+\begin{equation}\label{eq:forward}
+  y(p) = \sum_{q \in \mathcal{N}(p)} k_p(q)\,x(q) + \varepsilon(p)
+\end{equation}
+其中 $k_p$ 表示像素 $p$ 处局部邻域 $\mathcal{N}(p)$ 内的光学点扩散与采样核，$\varepsilon(p)$ 为加性观测噪声。由此可见真实超分的三项基本性质：（1）光学模糊与离散采样主要发生在\textbf{局部空间邻域}内；（2）高频边缘与细密纹理的恢复强依赖于\textbf{精确的二维相对位置关系}；（3）亚像素级相位偏差会显著拉低重建保真度。因此我们提出架构设计假设：\textbf{超分首先需要精确的局部空间建模，其次才需要大范围上下文。}这并非否定全局上下文的价值，而是指出在单卡与有限样本下，将绝大部分计算预算优先分配给高分辨率全局 Attention 并非最优选择。
+
+\subsection{从感受野递推推导 U-Net 的结构优势}
+对于步长为 $s_l$、核尺寸为 $k_l$ 的卷积层，其等效原图感受野 $r_l$ 与特征采样间距（jump）$j_l$ 满足递推关系：
+\begin{equation}\label{eq:rf}
+  r_l = r_{l-1} + (k_l - 1)\,j_{l-1}, \qquad j_l = j_{l-1}\,s_l
+\end{equation}
+在 WaveSR 的四级多尺度金字塔中，不同尺度层级上单个 $3 \times 3$ 卷积所增加的原图感受野与空间职责自然分化（表~\ref{tab:rf}）。由此，U-Net 天然具备三项契合超分任务的结构优势：\textbf{浅层保精度}（在高分辨率网格 $128^2$、$64^2$ 上以规则 $3 \times 3$ 卷积直接保留平移等变性与精确二维邻域关系）；\textbf{深层扩感受野}（降低空间分辨率后以极低成本快速扩大空间覆盖）；\textbf{跳跃连接保细节}（将浅层高精度特征直传解码器，避免高频信息被迫挤过低分辨率瓶颈）。
+
+\begin{table}[H]
+\centering
+\caption{WaveSR 四级多尺度金字塔的感受野扩张与职责分工（注：为单层新增原图感受野，非累计有效感受野）}\label{tab:rf}
+\fontsize{8.0}{10.2}\selectfont
+\begin{tabularx}{0.92\textwidth}{C{2.4cm} C{2.6cm} C{4.2cm} Y}
+\toprule
+\rowcolor{Navy!10}
+\thcell{WaveSR 层级} & \thcell{特征图分辨率} & \thcell{单层 $3 \times 3$ 卷积新增原图感受野} & \thcell{主要职责} \\
+\midrule
+\textbf{L1} & $128^2$ & $2\,$px & 亚像素相位、精细边缘 \\
+\rowcolor{RowAlt}
+\textbf{L2} & $64^2$  & $4\,$px & 局部纹理与细部结构 \\
+\textbf{L3} & $32^2$  & $8\,$px & 区域结构与重复模式 \\
+\rowcolor{RowAlt}
+\textbf{L4} & $16^2$  & $16\,$px & 大范围语义与全局上下文 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.91\textwidth]{attention_receptive_field.png}
+  \caption{Attention is not all you need：多尺度感受野分工与深层 Attention 放置位置示意。}\label{fig:attn-rf}
+\end{figure}
+
+\subsection{Attention 应该放在什么位置？}
+WaveSR 本身同样使用了自注意力机制，关键区别在于\textbf{放置的尺度位置}。全局多头自注意力的两两交互计算复杂度为 $O(N^2 d)$（表~\ref{tab:attn-cost}）。将 Attention 后置到 L3 与 L4 深层特征图上，既完整保留了大范围上下文聚合能力，又将二次两两交互规模直接压缩 \textbf{16 倍至 256 倍}。
+
+\begin{table}[H]
+\centering
+\caption{不同尺度位置下全局自注意力的 Token 数与两两交互复杂度对比}\label{tab:attn-cost}
+\fontsize{8.0}{10.2}\selectfont
+\begin{tabularx}{0.92\textwidth}{Y C{2.3cm} C{3.0cm} C{2.7cm}}
+\toprule
+\rowcolor{Navy!10}
+\thcell{Attention 放置位置} & \thcell{Token 数 $N$} & \thcell{两两交互数量 $N^2$} & \thcell{相对 DiT-S 降幅} \\
+\midrule
+DiT-S 高分辨率全局 Attention & $4{,}096$ & $16{,}777{,}216$ & $1\times$（基准） \\
+\rowcolor{RowAlt}
+WaveSR L3 深层 & $1{,}024$ & $1{,}048{,}576$ & \gain{$16\times$ 减少} \\
+\rowcolor{TealBg}
+\textbf{WaveSR L4 瓶颈} & $256$ & $65{,}536$ & \gain{$256\times$ 减少} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{principlebox}
+  {\sffamily\bfseries\color{Teal}核心架构原则：}\textbf{\emph{Convolution for Precision, Attention for Context.}}
+  \quad 卷积负责空间精度，注意力负责全局上下文，尺度变化负责两者的计算分工。
+\end{principlebox}
+
+\subsection{同协议架构对照与硬件对齐（MFU 的正确定位）}
+同阶段受控对照直接验证了上述推导（表~\ref{tab:attn-ev} 与图~\ref{fig:hw-align}）。这里需要明确口径：表~\ref{tab:attn-ev} 中的 \textbf{U-Net stride-1 b64（34.11\,dB）} 为\textbf{早期像素管线单次前向对照锚点}（无预训练、无 Haar、无 Muon、无 TTA），区别于第~\ref{sec:exp}~节统一基线配方重训的 \code{unet\_ctrl}（34.03 / 34.17\,dB）与完整交付 WaveSR（34.31 / 34.41\,dB）。
+
+\begin{table}[H]
+\centering
+\caption{全局 Transformer 与多尺度卷积架构的同阶段精度与吞吐对照（单次前向 raw 口径，无 Haar/Muon/TTA）}\label{tab:attn-ev}
+\fontsize{8.0}{10.2}\selectfont
+\begin{tabularx}{0.96\textwidth}{L{4.8cm} C{3.4cm} Y}
+\toprule
+\rowcolor{Navy!10}
+\thcell{实验配置} & \thcell{核心指标} & \thcell{论证作用} \\
+\midrule
+DiT-S 像素回归（34M） & $33.76\,$dB & 高分辨率全局建模未兑现容量优势 \\
+\rowcolor{RowAlt}
+U-Net stride-1 b32（5.0M） & \hi{33.94\,dB} & 仅 $1/7$ 参数量的小型多尺度卷积已反超 DiT-S（$+0.18\,$dB） \\
+\rowcolor{IceBg}
+\textbf{U-Net stride-1 b64（18.7M，锚点）} & \hi{34.11\,dB} & 多尺度结构进一步兑现精度增益（$+0.35\,$dB） \\
+WaveSR b64 vs DiT-S 训练吞吐 & \gain{233 vs 31.7 img/s（7.4$\times$）} & 任务匹配转化为单图 $141.6$ vs $1{,}604.6\,$GFLOP 的计算优势 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.91\textwidth]{hardware_alignment.png}
+  \caption{好的归纳偏置也是好的计算结构：训练吞吐、分层 MFU 与 $1{:}2{:}4{:}4$ 通道分配对照。}\label{fig:hw-align}
+\end{figure}
+
+在硬件算效层面，我们将 \textbf{MFU 明确作为辅助论据}：Transformer 并不天然具有更高的硬件算效；合理组织卷积通道（按 $c_l \cdot s_l = 8192$ 构造 $1{:}2{:}4{:}4$ 通道 $64/128/256/256$，并将 L4 封顶 $256$ 以消除旧 $1{:}1{:}2{:}8$ 在瓶颈层堆砌 $91.4\%$ 参数的失衡），卷积同样可以充分驱动 Tensor Core。本文严格区分三组配置的实测 MFU（RTX 4090 统一 fwd+bwd 口径），绝不混用（表~\ref{tab:mfu}）。
+
+\begin{table}[H]
+\centering
+\caption{三组典型配置在 RTX 4090 统一 fwd+bwd 口径下的实测 MFU 与吞吐}\label{tab:mfu}
+\fontsize{8.0}{10.2}\selectfont
+\begin{tabularx}{0.94\textwidth}{L{4.0cm} C{2.2cm} C{2.5cm} Y}
+\toprule
+\rowcolor{Navy!10}
+\thcell{模型配置} & \thcell{实测 MFU} & \thcell{吞吐（img/s）} & \thcell{论证定位} \\
+\midrule
+DiT-S（34M） & $30.8\%$ & $31.7$ & 全局 Transformer 硬件参考 \\
+\rowcolor{RowAlt}
+U-Net b128（72.5M） & \hi{34.7\%} & $104.0$ & 证明卷积架构经 128 对齐后的硬件利用率潜力 \\
+\rowcolor{IceBg}
+\textbf{WaveSR b64（18.7M）} & $20.0\%$ & \gain{233.0} & \textbf{实际交付的精度—速度最佳折中点（$7.4\times$ DiT 吞吐）} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ======================================================================
+% 第四章：全分辨率保相位入口与零初始化残差（C3）
+% ======================================================================
+\section{全分辨率保相位入口与零初始化残差（C3）}\label{sec:inductive}
+
+\subsection{目标网格 Stride-1 入口与零初始化残差头}
+针对第~\ref{sec:diag}~节探测到的亚像素相位敏感性，WaveSR 首先将低清输入双三次插值对齐到目标高分辨率网格，再通过全分辨率 \textbf{Stride-1 卷积入口}与\textbf{零初始化残差输出头}预测高频与结构残差：
+\begin{equation}\label{eq:residual}
+  \hat{y} = \operatorname{Bicubic}(y_{\mathrm{LR}}) + f_{\theta}\!\left(\operatorname{Bicubic}(y_{\mathrm{LR}})\right)
+\end{equation}
+其中 Bicubic 分支在训练第 0 步即提供 \hi{31.73\,dB} 的稳定底板，使优化器跳过冷启动崩塌（附录图~\ref{fig:loss-curves} 实测标准模型初期曾跌至 $26.69\,$dB），而 Stride-1 入口避免了传统编码器首层下采样对亚像素边界造成的不可逆空间压缩。
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.91\textwidth]{inductive_bias_scaling.png}
+  \caption{保相位一步，胜过四倍扩参：Stride-1 零初始化残差机制与模型宽度容量饱和曲线。}\label{fig:scaling}
+\end{figure}
+
+\subsection{保相位一步 vs 参数扩充受控对照}
+在同一 RealSR V3 $\times$2 受控实验矩阵下（单次前向 raw 口径，无预训练/Haar/Muon），对比“修正入口空间归纳偏置”与“大幅扩充参数容量”的净收益（表~\ref{tab:scaling}）。宽度从 b32（$5.0$M，$33.94\,$dB）经 b40（$34.01$）、b48（$33.99$）增至 b64（$18.7$M，$34.11\,$dB）后迅速进入平台期，继续将参数量翻近四倍至 b128（$72.5$M，$34.16\,$dB）仅换回 $+0.05\,$dB。这证实了在有限真实配对数据上，精准匹配空间物理的结构设计远比盲目堆叠参数有效。
+
+\begin{table}[H]
+\centering
+\caption{空间归纳偏置修正与参数容量扩充的受控净收益对照（raw 口径）}\label{tab:scaling}
+\fontsize{8.0}{10.2}\selectfont
+\begin{tabularx}{0.92\textwidth}{L{3.2cm} Y C{2.6cm}}
+\toprule
+\rowcolor{Navy!10}
+\thcell{改动类型} & \thcell{具体对照} & \thcell{PSNR-Y 净收益} \\
+\midrule
+\rowcolor{TealBg}
+\textbf{结构归纳偏置} & \textbf{Stride-2 入口（$33.56$）$\to$ Stride-1 入口（$34.11$，不增参数）} & \gain{+0.55\,dB} \\
+\rowcolor{RowAlt}
+大幅扩参（$14.5\times$） & U-Net b32（5.0M） $\to$ U-Net b128（72.5M） & $+0.21\,$dB \\
+四倍扩参（$3.9\times$）  & U-Net b64（18.7M） $\to$ U-Net b128（72.5M） & $+0.05\,$dB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ======================================================================
+% 第五章：训推解耦的 Haar 频域约束与光学先验低频投影（C4, C5）
+% ======================================================================
+\section{训推解耦的 Haar 频域约束与光学先验投影（C4、C5）}\label{sec:wavelet}
+
+\subsection{单路骨干统一重建与训练端 Haar 高频监督（C4）}
+针对第~\ref{sec:diag}~节发现的最高倍频程功率缺口（$0.436$），常见直觉是将网络显式拆分为低频与高频双支路。然而，空间纹理与局部亮度梯度高度耦合，强行拆分骨干会切断跨尺度特征交互。WaveSR 采用\textbf{“空间交给 U-Net，频域交给 Haar”}的解耦策略：骨干网络保持单路 U-Net 全频段联合学习，仅在训练损失中引入 2 级正交 Haar 高频子带（HL / LH / HH）监督，并刻意剔除低频子带 LL 以避免网络过拟合双摄曝光与测光漂移：
+\begin{equation}\label{eq:loss}
+  \mathcal{L} = \mathcal{L}_{\mathrm{pixel}}(\hat{x}, x) + \lambda\,\mathcal{L}_{\mathrm{Haar\text{-}HF}}(\hat{x}, x)
+\end{equation}
+\textbf{权重 $\lambda$ 口径说明：}无预训练、Muon 之前的单因子消融中，在 b64（$34.11\,$dB）上引入 $\lambda = 5$ 即带来 $+0.13\,$dB（达 $34.24\,$dB）；而在叠加 BSRGAN 退化预训练的交付模型中，\textbf{$\lambda = 8$ 为 PSNR 与感知指标（MUSIQ / MANIQA）的联合拐点}（$\lambda = 10$ 时感知分开始回落），因此最终 $\times$2 交付权重采用 $\lambda = 8$（\code{wavesr\_b64\_haar8\_muon.pt}），三尺度最佳权重呈非单调漂移（见附录~\ref{app:crossscale}）。
+
+\subsection{推理端光学先验与 WD-DCP 低频一致性投影（C5）}\label{sec:wddcp}
+在真实双焦成像中，网络输出 $\hat{x}$ 与低清观测 $y_{\mathrm{LR}}$ 之间应当满足物理前向退化一致性。我们将前向成像链路建模为包含光学点扩散核、亚像素失配与光度映射的算子族：
+\begin{equation}\label{eq:wddcp-psf}
+  \mathcal{A}_{\phi}(x) = \mathcal{P}_{g}\!\Bigl\{\mathcal{D}_{s}\bigl[K_{\sigma} * W_{\delta}(x)\bigr]\Bigr\}, \qquad y_{\mathrm{LR}} = \mathcal{A}_{\phi}(x) + \varepsilon
+\end{equation}
+其中 $K_{\sigma}$ 为归一化高斯光学 PSF（确保直流增益守恒），$\mathcal{D}_{s}$ 为抗混叠面积下采样（等效传感器像元积分响应），$W_{\delta}$ 为有界亚像素位移，$\mathcal{P}_{g}(z) = g z + b$ 为近恒等的通道增益与偏置映射（双摄曝光/白平衡微漂）。
+
+\begin{itemize}
+  \item \textbf{为什么常规数据一致性投影（DCP）会伤害高频？}常规像素域 DCP 直接将 $\hat{x}$ 的退化残差回投全频段，把低频曝光/色彩漂移与高频边缘混在一起，同时旧版实现常以 Bicubic 上采样替代伴随算子 $\mathcal{A}^{\top}$，导致投影存在系统偏置并抹平已重建的高频纹理（4 对诊断对照中，标准 DCP $33.6811\,$dB 反而低于无 DCP 的 $33.6844\,$dB）。
+  \item \textbf{WD-DCP 的光学先验与精确伴随设计：}我们在 \code{diffusion/optics/operator.py} 中显式构造了线性可伴随前向模型：采用\textbf{对称零填充 + 归一化高斯 PSF} 确保 $K_{\sigma}$ 自伴、以均匀分配逆池化实现精确 $\mathcal{D}_{s}^{\top}$，并在形成残差时自动抵消仿射光度偏置 $b$（$\mathcal{P}_g(z_1)-\mathcal{P}_g(z_2)=g(z_1-z_2)$），使 $\langle \mathcal{A}x, z\rangle = \langle x, \mathcal{A}^{\top}z\rangle$ 在数值精度内严格成立（相对误差 $<10^{-6}$）。随后将反投影更新量 $\Delta = \eta\,\mathcal{A}^{\top}\!\bigl(\mathcal{A}(\hat{x}) - y_{\mathrm{LR}}\bigr)$ 分解至 1 级正交 Haar 域，\textbf{强制冻结全部高频子带（$\alpha_{\mathrm{HF}}=0$）}，仅沿 LL 低频子空间执行一致性修正：
+  \begin{equation}\label{eq:wddcp}
+    x_{\mathrm{out}} = \hat{x} - \operatorname{IDWT}\!\left([\Delta_{LL},\, 0,\, 0,\, 0]\right)
+  \end{equation}
+  单元测试验证全部高频子带的改写幅度严格为 \texttt{0.000000}。
+  \item \textbf{实测工作点与光学标定的审慎负面结论：}报告扩展结果（34.46\,dB）采用\textbf{标准各向同性高斯光学先验}（$\sigma = 0.6\,$HR px、$\eta = 0.12$、$\alpha_{\mathrm{HF}} = 0$），在 $\eta \in [0.05, 0.20]$ 区间保持平坦稳定，令单次前向 PSNR-Y 提升 $+0.07\,$dB（$34.31 \to 34.38$）、+TTA 后达 $34.46\,$dB，同时\textbf{全参考感知失真 DISTS 由 $0.1162$ 降至 $0.1135$}（无参考 MUSIQ/MANIQA 则随保真增强小幅回落：$55.96 \to 55.44$，体现失真—感知权衡）。此外，我们对 D0（恒等）$\to$ D1（全局高斯）$\to$ D2（场半径依赖 PSF）$\to$ D3（warp + 光度）进行了严格标定阶梯检验（加设参数休眠守卫防伪改善）：\textbf{RealSR V3 上场依赖 PSF 参数全为零且 D3 误差恶化 $47\%$}，表明实拍数据对的剩余几何/光学场畸变已落入噪声以下、无法稳定辨识，因此本文坚持采用简洁可靠的全局高斯先验，\textbf{不盲目引入复杂场变化光学模块}。
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.91\textwidth]{space_freq_wavelet.png}
+  \caption{Space to U-Net, Frequency to Haar：训练—推理对称频域设计及单路/双路小波基受控对照。}\label{fig:wavelet}
+\end{figure}
+
+\subsection{单路 vs 双路拆频与小波基受控对照}
+表~\ref{tab:wavelet} 显示：拆分骨干的双路方案显著掉点 \loss{$-0.46\,$dB}；而在单路 U-Net 上，最简 $2 \times 2$ 正交 Haar 基已基本饱和，更长支撑的 db2/db4 或冗余复小波 DTCWT 均无正向增益，说明收益来自“高频独立加权”机制本身而非基底复杂度。
+
+\begin{table}[H]
+\centering
+\caption{单路 vs 双路拆频架构及不同小波基的 RealSR $\times$2 raw 对照}\label{tab:wavelet}
+\fontsize{8.0}{10.2}\selectfont
+\begin{tabularx}{0.95\textwidth}{L{5.1cm} C{2.6cm} C{2.2cm} Y}
+\toprule
+\rowcolor{Navy!10}
+\thcell{频域方案} & \thcell{raw PSNR-Y (dB)} & \thcell{相对最优差值} & \thcell{结论} \\
+\midrule
+\rowcolor{TealBg}
+\textbf{单路 U-Net + Haar 4 向循环平移} & \hi{34.31} & $0.00$ & 最优单路配置（推理零额外开销） \\
+单路 U-Net + Haar 基准（$\lambda=8$） & $34.28$ & $-0.03$ & 最简正交 $2 \times 2$ 基已基本饱和 \\
+\rowcolor{RowAlt}
+单路 U-Net + db2 / db4 & $34.27$ & $-0.04$ & 更长支撑正交小波无增益 \\
+单路 U-Net + DTCWT & $34.15$ & $-0.16$ & 冗余复小波引入优化负担 \\
+\rowcolor{Crimson!7}
+\textbf{双路小波拆频网络} & \loss{33.85} & \loss{$-0.46$} & \textbf{拆分骨干切断跨层交互，显著受损} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ======================================================================
+% 第六章：反例验证 —— 二维重建中的一维序列建模边界（C6）
+% ======================================================================
+\section{反例验证：二维重建中的一维序列建模边界（C6）}\label{sec:mamba}
+
+\subsection{一维序列建模的二维几何代价}
+状态空间模型（Mamba）凭借线性复杂度在一维长序列建模中表现出色，但将其直接用于二维图像超分面临本质的\textbf{空间拓扑错配}。借用《三体\uppercase\expandafter{\romannumeral2}》中“蚂蚁沿墓碑刻痕爬行”的画面：蚂蚁能看清沿线每一步的局部笔划，却难以直接感知整块二维碑文的全局几何关系。将二维特征图按光栅顺序拉直为一维序列后，图像中垂直紧邻的两个像素 $P$ 与 $Q$ 在序列中瞬间被隔开一整行宽度 $W$，导致状态更新在途经 $W$ 个无关像素时不断衰减；若引入四向或八向扫描强行补救，则会成倍增加特征转置、隐状态读写与额外计算开销。相比之下，经典 $3 \times 3$ 二维卷积在单步内即可直接耦合完整八邻域，天然具备平移等变性与空间局部性。
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.91\textwidth]{mamba_out.png}
+  \caption{Mamba Out!：《三体\uppercase\expandafter{\romannumeral2}》蚂蚁爬墓碑拓扑错配示意与四组核心受控实验对照。}\label{fig:mamba}
+\end{figure}
+
+\subsection{四组核心受控实验与审慎边界}
+我们在同一 RealSR V3 $\times$2 协议下选取四组最干净的受控对照（表~\ref{tab:mamba}）。在等样本（328k）下 Mamba 落后 U-Net 达 \loss{$2.29\,$dB}；即便增至 $4.7\times$ 样本量（1.54M），仍不敌同参数量级（0.59M）的经典浅层卷积网络 VDSR（\loss{$-0.26\,$dB}）。由此得出明确边界：\textbf{在当前小样本真实超分条件下，复杂的一维扫描机制在收敛效率与重建保真度上均不及经典二维卷积。}（Mamba 工程显存与算子实测归档于附录~\ref{app:negative}。）
+
+\begin{table}[H]
+\centering
+\caption{Mamba 与卷积架构的四组核心受控对照实验}\label{tab:mamba}
+\fontsize{8.0}{10.2}\selectfont
+\begin{tabularx}{0.95\textwidth}{L{4.2cm} C{1.6cm} C{2.0cm} C{2.1cm} Y}
+\toprule
+\rowcolor{Navy!10}
+\thcell{模型} & \thcell{参数量} & \thcell{训练样本} & \thcell{PSNR-Y (dB)} & \thcell{对照意义} \\
+\midrule
+\rowcolor{TealBg}
+\textbf{U-Net（多尺度局部卷积）} & $18.67$M & $328$k & \hi{33.97} & 等样本对照基准 \\
+VDSR（小参经典 CNN 锚点） & $0.59$M & $1.28$M & \hi{33.68} & 同量级经典卷积锚点 \\
+\rowcolor{RowAlt}
+Mamba-S2（$4.7\times$ 样本加训） & $0.43$M & $1.54$M & $33.42$ & 大幅加训仍输 0.59M VDSR（$-0.26\,$dB） \\
+\rowcolor{Crimson!7}
+Mamba-S2（等样本对照） & $0.43$M & $328$k & \loss{31.68} & 等样本落后 U-Net 高达 $-2.29\,$dB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ======================================================================
+% 第七章：综合实验与结果核验
+% ======================================================================
+\section{综合实验与结果核验}\label{sec:exp}
+
+\subsection{经典基线重训与分层对比}
+我们在统一官方 100 对全图评测协议下，基于官方源码从零重训了 7 大经典超分基线（EDSR、VDSR、RCAN、RDN、SRFormer、HAT-L、SwinIR-classical），与零预训练纯 U-Net、WaveSR 主结果及扩展配置一并评测（图~\ref{fig:ladder} 与表~\ref{tab:main-board}）。
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.91\textwidth]{ladder_and_ablation.png}
+  \caption{官方 100 对全图分层阶梯榜（左）与严格单因子受控消融（右）。}\label{fig:ladder}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{RealSR V3 $\times$2 官方 100 对全图评测分层对比表}\label{tab:main-board}
+\fontsize{7.5}{9.5}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{Y C{1.05cm} C{0.95cm} C{1.25cm} C{1.15cm} C{0.95cm} C{1.0cm} C{1.05cm} C{0.95cm} C{1.05cm}}
+\toprule
+\rowcolor{Navy!10}
+\thcell{模型分层与名称} & \thcell{参数} & \thcell{预训练} & \thcell{真实样本} & \thcell{单卡工时} & \thcell{raw} & \thcell{+TTA} & \thcell{SSIM-Y} & \thcell{MUSIQ} & \thcell{MANIQA} \\
+\midrule
+Bicubic $\times$2（插值底板） & --- & --- & --- & --- & $31.73$ & --- & $0.8876$ & $39.40$ & $0.2782$ \\
+\rowcolor{RowAlt}
+EDSR-baseline (CVPRW 17) & $1.37$M & $0$ & $1.28$M & $0.2\,$h & $33.49$ & $33.53$ & $0.9155$ & $51.49$ & $0.3223$ \\
+HAT-L\mk{$\dagger$} (CVPR 23 早停) & $40.70$M & $0$ & $0.20$M & $6.5\,$h & $33.55$ & $33.59$ & $0.9173$ & $51.92$ & $0.3236$ \\
+\rowcolor{RowAlt}
+VDSR (CVPR 16) & $0.59$M & $0$ & $1.28$M & $0.5\,$h & $33.62$ & $33.68$ & $0.9176$ & $52.85$ & $0.3199$ \\
+RCAN (ECCV 18) & $15.44$M & $0$ & $1.28$M & $2.7\,$h & $33.78$ & $33.85$ & $0.9208$ & $53.95$ & $0.3345$ \\
+\rowcolor{RowAlt}
+RDN-B (CVPR 18) & $22.12$M & $0$ & $1.28$M & $3.2\,$h & $33.91$ & $33.98$ & $0.9227$ & $54.74$ & $0.3409$ \\
+SRFormer (ICCV 23) & $10.40$M & $0$ & $1.28$M & $28.2\,$h & $33.87$ & $34.00$ & $0.9245$ & $54.67$ & $0.3398$ \\
+\rowcolor{RowAlt}
+SwinIR-classical\mk{$\dagger$} (ICCVW 21 早停) & $11.75$M & $0$ & $1.06$M & $6.3\,$h & $33.97$ & $34.02$ & $0.9230$ & $54.57$ & $0.3387$ \\
+\midrule
+\rowcolor{TealBg}
+\textbf{纯 U-Net 基线（零预训练 / 无后处理）} & \textbf{18.67M} & \textbf{0} & \textbf{1.28M} & \textbf{1.6\,h} & \textbf{34.03} & \gain{34.17} & \textbf{0.9253} & \textbf{54.91} & \textbf{0.3415} \\
+\rowcolor{IceBg}
+\textbf{WaveSR（正式主结果 $\cdot$ 无投影+TTA）\mk{$*$}} & \textbf{18.67M} & \textbf{3.2M} & \textbf{1.28M} & \textbf{6.1\,h\mk{$*$}} & \textbf{34.31} & \hi{34.41} & \textbf{0.9285} & \textbf{55.96} & \textbf{0.3533} \\
+WaveSR + WD-DCP（光学先验低频投影）\mk{$\S$} & $18.67$M & $3.2$M & $1.28$M & $6.1\,$h\mk{$*$} & $34.38$ & $34.46$ & $0.9284$ & $55.44$ & $0.3470$ \\
+\rowcolor{RowAlt}
+WaveSR-L（跨预算扩展参考）\mk{$\ddagger$} & $41.19$M & $0$ & $2.88$M & --- & $34.45$ & $34.54$ & $0.9294$ & $55.52$ & $0.3482$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\vspace{-3pt}
+\begin{notebox}
+\textbf{协议与数值对齐说明：}\mk{$*$} WaveSR 含 $3.2$M BSRGAN 退化预训练（$4.5\,$h）+ $1.28$M 真实微调（$1.6\,$h，配方 = Stride-1 U-Net + Haar $\lambda=8$ + 4 向平移 + Muon）；\mk{$\dagger$} SwinIR-classical 与 HAT-L 受单卡时间预算约束于标注样本数早停；\mk{$\S$} WD-DCP 使用标准各向同性高斯先验（$\sigma=0.6,\;\eta=0.12,\;\alpha_{\mathrm{HF}}=0$），在提高 PSNR-Y 至 $34.46\,$dB 的同时将 DISTS 由 $0.1162$ 降至 $0.1135$；\mk{$\ddagger$} WaveSR-L 为 $41.19$M 跨预算扩展参考（另注：第~\ref{sec:attention}~节表~\ref{tab:attn-ev} 中的 $34.11\,$dB 为早期单次前向 stride-1 锚点，表~\ref{tab:main-board} 中的 $34.03/34.17\,$dB 为统一基线配方重训的 \code{unet\_ctrl}，二者配置不同，已分表披露）。
+\end{notebox}
+
+主榜呈现出三层清晰证据：（1）在完全零预训练、同等 $1.28$M 样本下，\textbf{纯 U-Net（34.17\,dB，仅 1.6\,h）}已超越全部 7 个重训基线；（2）\textbf{WaveSR 正式主结果（34.41\,dB）}领先最强外部基线 SwinIR \gain{$+0.39\,$dB}，且在 100 对测试图上取得 \textbf{87 胜 13 负}（Wilcoxon 检验 $p = 1.31 \times 10^{-14}$）；（3）叠加光学先验 WD-DCP 可达 $34.46\,$dB 且全参考失真 DISTS 同步改善。
+
+\subsection{单因子受控消融（按方法角色分组，不按涨点排序）}\label{sec:ablation}
+表~\ref{tab:ablation} 将各项受控改动严格按\textbf{研究角色}（核心创新方法 $\to$ 光学先验扩展 $\to$ 通用工程策略 $\to$ 容量对照）分组展示。每项增幅仅来自各自单一对照基线，\textbf{既严禁跨基线直接相加，也不以 dB 数值高低衡量创新价值}。
+
+\begin{table}[H]
+\centering
+\caption{严格单因子受控消融表（按方法角色分组；数值仅反映各自对照组下的边际效应，不作为创新排序依据）}\label{tab:ablation}
+\fontsize{7.9}{10.0}\selectfont
+\begin{tabularx}{0.96\textwidth}{L{2.55cm} Y L{3.15cm} C{2.15cm}}
+\toprule
+\rowcolor{Navy!10}
+\thcell{角色分组} & \thcell{消融因子（对照说明）} & \thcell{方法属性} & \thcell{单因子 $\Delta$PSNR-Y} \\
+\midrule
+\rowcolor{TealBg}
+\textbf{核心架构（C3）} & Stride-2 $\to$ Stride-1 全分辨率入口（无预训练 raw） & 空间归纳偏置创新 & \gain{+0.55\,dB} \\
+\rowcolor{TealBg}
+\textbf{核心频域（C4）} & 2 级 Haar 高频损失（剔除 LL；$\lambda=5$，无预训练 raw\mk{a}） & 物理驱动频域监督 & \gain{+0.13\,dB} \\
+\midrule
+\rowcolor{AmberBg}
+\textbf{光学扩展（C5）} & WD-DCP 低频一致性投影（$\sigma=0.6,\;\eta=0.12,\;\alpha_{\mathrm{HF}}=0$） & 免训练光学先验后处理 & $+0.07\,$dB \\
+\midrule
+通用优化策略 & AdamW $\to$ Muon 二维正交优化（同 10k 步对照） & 通用训练优化器 & $+0.15\,$dB \\
+\rowcolor{RowAlt}
+通用推理策略 & D4 八重几何自集成（TTA） & 通用测试时增强 & $+0.10\,$dB \\
+通用初始化策略 & BSRGAN 合成退化预训练（$3.2$M） & 通用退化预训练 & $+0.09\,$dB \\
+\rowcolor{RowAlt}
+平移稳健性技巧 & 4 向二进循环平移集成（零推理开销） & Haar 辅助正则 & $+0.02\,$dB \\
+\midrule
+容量饱和对照 & 宽度扩容 b64（18.7M）$\to$ b128（72.5M） & 参数规模对照 & $+0.05\,$dB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\vspace{-2pt}
+\noindent{\sffamily\fontsize{7.4}{9.6}\selectfont\color{Muted}注\mk{a}：表~\ref{tab:ablation} 中 Haar 单因子消融采用无预训练、Muon 之前的 $\lambda=5$ 对照（$34.11 \to 34.24\,$dB）；在叠加 BSRGAN 预训练的最终交付 $\times$2 模型中，$\lambda=8$ 取得 PSNR 与感知分联合拐点（见第~\ref{sec:wavelet}~节及附录~\ref{app:infra} 权重名）。}
+
+\subsection{真实图像定性对比与感知指标审慎分析}
+图~\ref{fig:canon045} 展示了 RealSR V3 $\times$2 测试集 \code{Canon\_045} 细密竖线区域的实拍局部放大对比：WaveSR（TTA，$33.60\,$dB）对高密度竖线的分离最清晰，而 DiT（$32.37\,$dB）与 Mamba（$31.61\,$dB）出现明显模糊与纹理粘连。
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.91\textwidth]{canon045_visual_comparison.png}
+  \caption{RealSR V3 $\times$2 测试集 \texttt{Canon\_045} 细密竖线纹理实拍放大对比（Bicubic $\times$2 / DiT / Mamba / WaveSR (TTA) / HR 真值）。}\label{fig:canon045}
+\end{figure}
+
+图~\ref{fig:pub-baselines} 进一步给出同一局部 ROI 上与全部 7 个已发表经典超分基线（公开方法复现 checkpoint，D4 TTA）的横向视觉与单图指标对比：在最细密竖线区域，EDSR（$31.89\,$dB）、VDSR（$32.17\,$dB）、RCAN（$32.39\,$dB）、HAT-L（$31.76\,$dB）、RDN（$32.72\,$dB）、SwinIR（$32.72\,$dB）与 SRFormer（$32.79\,$dB）均出现不同程度的模糊或线间粘连，而 WaveSR（$33.60\,$dB）对竖线的分离最接近 HR 真值（领先最强外部基线单图 $+0.81\,$dB）。注：单图分数仅描述 \code{Canon\_045}，整体结论仍以表~\ref{tab:main-board} 的 100 对汇总表为准。
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.88\textwidth]{published_baselines_canon045.png}
+  \caption{RealSR V3 $\times$2 测试集 \texttt{Canon\_045} 与 7 大已发表经典超分基线的同 ROI 输出对比（D4 TTA；单图 PSNR-Y 仅描述该测试图，不替代 100 对汇总结果）。}\label{fig:pub-baselines}
+\end{figure}
+
+同时，在典型高频边缘原型验证场景中（图~\ref{fig:visual-proto}：\code{Canon\_003} 菜单细字 $+2.40\,$dB RGB、\code{Canon\_019} 树梢松针 $+2.24\,$dB RGB、\code{Nikon\_003} 金属栅栏 $+1.61\,$dB RGB），残差卷积架构有效收敛了 Bicubic 的阶梯锯齿与过冲振铃。值得注意的是，实测高清真值 GT 的无参考指标 MANIQA 仅为 $0.3273$（低于多数模型输出），表明无参考指标对人工锐化存在偏置，因此本文坚持以保真指标（PSNR-Y / SSIM-Y）与全参考感知失真（DISTS：$0.1162 \to 0.1135$）为核心判据。
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.83\textwidth]{fig8_visual_comparison.png}
+  \caption{RealSR 典型高频边缘 $144 \times 144$ 局部放大对比（\texttt{Canon\_003}、\texttt{Canon\_019}、\texttt{Nikon\_003} 原型机制定性验证）。}\label{fig:visual-proto}
+\end{figure}
+
+% ======================================================================
+% 第八章：结论与方法边界
+% ======================================================================
+\section{结论与方法边界}\label{sec:conclusion}
+
+围绕表~\ref{tab:innovations} 的六项核心贡献（C1--C6），本研究在单卡 RTX 4090 与 RealSR V3 实拍数据上构建了从物理诊断、归纳偏置推导、频域与光学先验设计到受控实验与边界检验的完整闭环：
+\begin{enumerate}
+  \item \textbf{诊断先行与空间计算分工（C1、C2）：}免训练探针定位出最高倍频程功率缺口（$0.436$）与局部配准残差（$0.476\,$px）；据此将局部卷积留给浅层保精度、仅在 L3/L4 置入 Attention（交互压缩 $16$--$256\times$），配合 $1{:}2{:}4{:}4$ 通道配比实现 $7.4\times$ 训练吞吐。
+  \item \textbf{保相位残差架构（C3）：}全分辨率 Stride-1 目标网格入口配合零初始化残差输出头，直接规避首层相位损失与冷启动崩塌，较盲目扩参更具结构效率。
+  \item \textbf{训推解耦频域与光学先验约束（C4、C5）：}保持单路空间骨干统一重建（34.31 vs 双路 33.85\,dB），训练端引入剔除 LL 的正交 Haar 高频监督，推理端以精确伴随高斯 PSF 先验（WD-DCP）冻结高频仅修正低频（$34.46\,$dB，DISTS $0.1162 \to 0.1135$），并如实报告了场依赖光学参数在 RealSR V3 上不可辨识的负面标定结论。
+  \item \textbf{公平基准与审慎边界（C6）：}正式主结果 WaveSR 达 $34.41\,$dB（$87/100$ 逐图胜 SwinIR，$p = 1.31 \times 10^{-14}$）；在当前 390 对小样本与单卡条件下，一维扫描 Mamba、双路拆频及生成式流匹配路线均不及经典二维多尺度卷积。
+\end{enumerate}
+
+\noindent\textbf{局限与后续工作：}当前结论限定于 RealSR V3 小样本成对数据与单卡预算；$\times$3 / $\times$4 尺度下最优高频权重呈现非单调漂移（$\lambda = 8 \to 2 \to 5$），自适应频域加权以及更大规模真实配对数据上的视觉感知对齐仍有待进一步研究。
+
+% ======================================================================
+% 第九章：团队成员分工
+% ======================================================================
+\section{团队成员分工}\label{sec:team}
+
+\begin{table}[H]
+\centering
+\caption{项目团队成员职责与主要贡献（对应报告章节）}\label{tab:team}
+\fontsize{7.7}{10.0}\selectfont
+\begin{tabularx}{\textwidth}{C{1.55cm} L{2.65cm} Y L{2.35cm}}
+\toprule
+\rowcolor{Navy!10}
+\thcell{成员} & \thcell{核心职责} & \thcell{主要贡献} & \thcell{对应章节} \\
+\midrule
+\textbf{肖阳} & 总体设计与核心实现 & 方案与方法：主导 WaveSR 总体设计、物理诊断、网络主干、频域损失与光学先验低频投影实现；核心实验：独立完成经典基线重训、架构与频域消融及跨尺度验证；工程优化：负责数据缓存、训练加速优化、指标分析及主要图表制作 & 第~\ref{sec:problem}--\ref{sec:conclusion}~节\newline 附录~\ref{app:infra}--\ref{app:crossscale} \\
+\rowcolor{RowAlt}
+\textbf{谢志得} & 算力运维与环境保障 & 提供 RTX 4090 48\,GB 训练算力，负责环境部署、日常运维与长任务运行保障；协助完成数据缓存与训练流程稳定性检查、显存/吞吐基准核验，并参与前期技术路线可行性论证 & 第~\ref{sec:attention}~节\newline 附录~\ref{app:infra}--\ref{app:roofline} \\
+\textbf{曲泽阳} & 结构分析与实验协助 & 参与网络架构对比与超参数选择评审；协助跟踪经典基线与跨尺度对照实验的收敛记录，参与高频损失权重与低频投影步长等参数复核，并协助梳理消融对比结论 & 第~\ref{sec:attention}--\ref{sec:exp}~节\newline 附录~\ref{app:crossscale} \\
+\rowcolor{RowAlt}
+\textbf{房天乐} & 数据核验与报告整理 & 协助完成数据集防重划分校验、全图评测跑批与多指标汇总核对；协助筛选典型高频边缘场景并整理视觉对比图，承担实验报告排版校对、附录整理与文档制作 & 第~\ref{sec:problem}、\ref{sec:exp}~节\newline 全文排版 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ======================================================================
+% 附录
+% ======================================================================
+\clearpage
+\appendix
+\titleformat{\section}
+  {\needspace{4.5\baselineskip}\sffamily\bfseries\fontsize{10.6}{12.8}\selectfont\color{Navy}}
+  {\colorbox{Slate}{\makebox[3.2em][c]{\color{white}\fontsize{8.6}{10.2}\selectfont 附录~\thesection}}}
+  {0.55em}
+  {}
+  [\vspace{-0.38em}{\color{RuleGray}\titlerule[0.7pt]}]
+\titlespacing*{\section}{0pt}{5.5pt plus 1.5pt minus 1pt}{2.2pt}
+
+\section{单卡工程基建与复现指令}\label{app:infra}
+\begin{itemize}
+  \item \textbf{零拷贝数据管线：}构建 $31.23\,$GB 零拷贝 \code{memmap} 缓存（$4{,}562$ 张 / $21\,$s 建库），配合 \code{torch.set\_num\_threads(1)} 消除 288 线程 OMP 抢核，数据吞吐由 $84$ 提升至 \gain{258 samples/s}（$3.1\times$）。
+  \item \textbf{拼图一致性校验（\code{tiling\_gate}）：}训练前在合成测试图上核验整图与拼图推理一致性（$45$--$59\,$dB），拦截 HAT \code{win16} 边缘 72 像素崩溃、变量遮蔽及 3 处 $-9\,$dB 硬编码残差缺陷，保障 $8/8$ 基线零报错完成。
+  \item \textbf{复现命令（\code{commit fa57004}，实验台账 \code{RESULT\_LEDGER.md} 与 \code{INFRA.md}；权重 \code{haar8} 对应预训练最优 $\lambda=8$）：}
+\end{itemize}
+
+\begin{codebox}
+\begin{alltt}
+\textcolor{Muted}{\# 1. 免训练物理诊断探针}
+\textbf{\textcolor{NavyLight}{python}} diffusion/oracle.py \textcolor{Teal}{--scale 2}
+
+\textcolor{Muted}{\# 2. 构建 31.23 GB 零拷贝 memmap 缓存}
+\textbf{\textcolor{NavyLight}{python}} exp/build\_memmap.py \textcolor{Teal}{--split train}
+
+\textcolor{Muted}{\# 3. 训练前全模型拼图一致性校验（tiling\_gate）}
+\textbf{\textcolor{NavyLight}{python}} exp/tiling\_gate.py \textcolor{Teal}{--all-models}
+
+\textcolor{Muted}{\# 4. 评测 WaveSR 正式主结果（无投影 + TTA: 34.41 dB）}
+\textbf{\textcolor{NavyLight}{python}} diffusion/eval\_official.py \textcolor{Teal}{--ckpt ckpts/wavesr\_b64\_haar8\_muon.pt --tta 8}
+
+\textcolor{Muted}{\# 5. 评测光学先验低频一致投影（+WD-DCP sigma=0.6, eta=0.12, hf\_decay=0.0: 34.46 dB）}
+\textbf{\textcolor{NavyLight}{python}} diffusion/eval\_official.py \textcolor{Teal}{--ckpt ckpts/wavesr\_b64\_haar8\_muon.pt --dcp 1 --dcp-sigma 0.6 --dcp-eta 0.12 --dcp-decay 0.0 --tta 8}
+\end{alltt}
+\end{codebox}
+
+\section{RTX 4090 Roofline 剖析与阶段 A 零初始化收敛日志}\label{app:roofline}
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.88\textwidth]{roofline_shape.png}
+  \caption{RTX 4090 fwd+bwd 完整 Roofline 剖析与 $1{:}2{:}4{:}4$ 通道分配方案。}\label{fig:roofline}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.88\textwidth]{train_loss_curves.png}
+  \caption{阶段 A 零初始化残差头真实训练日志收敛曲线（对比标准 SwinIR 的冷启动崩塌与零初始化稳定起步）。}\label{fig:loss-curves}
+\end{figure}
+
+\section{未采纳路线定量汇总（含 Mamba 硬件归档记录）}\label{app:negative}
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.88\textwidth]{negative_ledger.png}
+  \caption{390 对实拍小样本条件下各未采纳分支的定量对比汇总。}\label{fig:negative}
+\end{figure}
+
+在 390 对实拍小样本条件下，所有生成式扩散/流匹配分支（像素流匹配 $26.79\,$dB、潜空间流匹配 $28.36\,$dB、高频流匹配 $31.07\,$dB）、潜空间直回（$31.12\,$dB）与通用 RealESRGAN（$29.53\,$dB，平坦区噪声放大 $18.8\times$）均显著低于 Bicubic 底板（$31.73\,$dB）；可靠性掩码加权实测 $-0.0067\,$dB 亦同步淘汰。
+
+\begin{notebox}
+\textbf{Mamba 工程硬件归档备注（仅作工程档案备查，不作正文主论据）：}单卡 RTX 4090 上实测 Mamba 官方融合扫描核 MFU 下界为 $\ge 3.6\%$，纯 PyTorch 回退实现触发 $50.3\,$GB 显存溢出，全分辨率训练步耗时约 $30\,$s/步，累计探索耗时 $10.3\,$h。
+\end{notebox}
+
+\section{RealSR \texorpdfstring{$\times$2 / $\times$3 / $\times$4}{×2 / ×3 / ×4} 跨尺度泛化与边界自省}\label{app:crossscale}
+
+\begin{figure}[H]
+  \centering
+  \figframe[0.88\textwidth]{cross_scale.png}
+  \caption{RealSR 跨尺度（$\times$2 / $\times$3 / $\times$4）经验参考带与四条审慎证据边界。}\label{fig:crossscale}
+\end{figure}
+
+跨尺度实验显示：$\times$2（$34.41\,$dB）已进入 $34.4$--$35.7\,$dB 经验参考带，$\times$4（$29.51\,$dB）紧贴 $+0.3\,$px 经验参考（$29.5\,$dB），而 $\times$3（$31.13\,$dB）距离 $+0.3\,$px 参考（$32.0\,$dB）尚留 $0.87\,$dB 优化余量，且各尺度预训练最优高频损失权重呈非单调漂移（$\times$2：$\lambda = 8$，$\times$3：$\lambda = 2$，$\times$4：$\lambda = 5$）。
+
+\end{document}

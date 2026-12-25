@@ -1,0 +1,34 @@
+{
+  "rung": "D1",
+  "version": "smoke3-nikon",
+  "psf_sigma_r": 0.9531899094581604,
+  "psf_sigma_t": 0.9831008911132812,
+  "psf_theta": 0.11798243224620819,
+  "field": {},
+  "photometric_gain": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "photometric_bias": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "per_camera": {
+    "nikon": {
+      "psf_sigma_r": 0.9531899094581604,
+      "psf_sigma_t": 0.9831008911132812,
+      "psf_theta": 0.11798243224620819,
+      "val_error": 0.02042865054681897
+    }
+  },
+  "val_error": 0.02042865054681897,
+  "train_error": 0.020784537540748715,
+  "per_bin_error": {},
+  "n_params": 3,
+  "notes": "single isotropic Gaussian PSF per camera | ACCEPTED (val improved)",
+  "rejected": [
+    "D2: field coefficients ~0 (dormant, not field dependence)"
+  ]
+}

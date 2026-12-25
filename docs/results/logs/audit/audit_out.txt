@@ -1,0 +1,70 @@
+===== (A) trainable params vs state_dict total =====
+arm            trainable    buffers state_dict  buffer names (count)
+edsr_off           1.37M      0.00M      1.37M  -
+hat_off           40.70M      0.21M     40.91M  net.relative_position_index_SAx65536, net.relative_position_index_OCAx147456  (+0 more)
+rcan_off          15.44M      0.00M     15.44M  -
+rdn_off           22.12M      0.00M     22.12M  -
+srformer_off      10.40M      8.96M     19.35M  net.layers.0.residual_group.blocks.0.attn.aligned_relative_position_indexx82944, net.layers.0.residual_group.blocks.1.attn_maskx331776  (+52 more)
+swinir_off        11.75M      2.80M     14.55M  net.layers.0.residual_group.blocks.0.attn.relative_position_indexx4096, net.layers.0.residual_group.blocks.1.attn_maskx147456  (+52 more)
+unet_ctrl         18.67M      0.00M     18.67M  -
+vdsr_off           0.59M      0.00M      0.59M  -
+
+===== (B) per-pair significance, both modes (no-TTA single forward, and D4x8 TTA) =====
+  [no-TTA] reference = unet_ctrl
+    vs OURS         n=100 mean -0.2757 dB wins  16/100  sign-p 2.6e-12  paired-t -9.85 (p 0.0e+00)  Wilcoxon z  7.34  SIG
+    vs edsr_off     n=100 mean +0.5393 dB wins  84/100  sign-p 2.6e-12  paired-t +9.47 (p 0.0e+00)  Wilcoxon z  7.25  SIG
+    vs hat_off      n=100 mean +0.4882 dB wins  82/100  sign-p 6.1e-11  paired-t +8.10 (p 4.4e-16)  Wilcoxon z  6.59  SIG
+    vs rcan_off     n=100 mean +0.2521 dB wins  81/100  sign-p 2.7e-10  paired-t +7.71 (p 1.3e-14)  Wilcoxon z  6.55  SIG
+    vs rdn_off      n=100 mean +0.1278 dB wins  67/100  sign-p 8.7e-04  paired-t +4.37 (p 1.2e-05)  Wilcoxon z  4.34  SIG
+    vs srformer_off n=100 mean +0.1615 dB wins  77/100  sign-p 5.5e-08  paired-t +5.64 (p 1.7e-08)  Wilcoxon z  5.41  SIG
+    vs swinir_off   n=100 mean +0.0632 dB wins  60/100  sign-p 5.7e-02  paired-t +2.10 (p 3.5e-02)  Wilcoxon z  2.31  SIG
+    vs vdsr_off     n=100 mean +0.4134 dB wins  86/100  sign-p 8.3e-14  paired-t +8.54 (p 0.0e+00)  Wilcoxon z  6.93  SIG
+  [no-TTA] reference = OURS
+    vs edsr_off     n=100 mean +0.8150 dB wins  92/100  sign-p 3.2e-19  paired-t +11.46 (p 0.0e+00)  Wilcoxon z  8.04  SIG
+    vs hat_off      n=100 mean +0.7640 dB wins  87/100  sign-p 1.3e-14  paired-t +10.47 (p 0.0e+00)  Wilcoxon z  7.79  SIG
+    vs rcan_off     n=100 mean +0.5278 dB wins  92/100  sign-p 3.2e-19  paired-t +11.13 (p 0.0e+00)  Wilcoxon z  8.12  SIG
+    vs rdn_off      n=100 mean +0.4035 dB wins  85/100  sign-p 4.8e-13  paired-t +10.12 (p 0.0e+00)  Wilcoxon z  7.59  SIG
+    vs srformer_off n=100 mean +0.4372 dB wins  90/100  sign-p 3.1e-17  paired-t +12.30 (p 0.0e+00)  Wilcoxon z  8.11  SIG
+    vs swinir_off   n=100 mean +0.3389 dB wins  84/100  sign-p 2.6e-12  paired-t +9.34 (p 0.0e+00)  Wilcoxon z  7.37  SIG
+    vs unet_ctrl    n=100 mean +0.2757 dB wins  84/100  sign-p 2.6e-12  paired-t +9.85 (p 0.0e+00)  Wilcoxon z  7.34  SIG
+    vs vdsr_off     n=100 mean +0.6891 dB wins  91/100  sign-p 3.3e-18  paired-t +11.33 (p 0.0e+00)  Wilcoxon z  8.07  SIG
+  [TTA] reference = unet_ctrl
+    vs OURS         n=100 mean -0.2398 dB wins  19/100  sign-p 2.7e-10  paired-t -9.04 (p 0.0e+00)  Wilcoxon z  7.01  SIG
+    vs edsr_off     n=100 mean +0.6364 dB wins  86/100  sign-p 8.3e-14  paired-t +10.95 (p 0.0e+00)  Wilcoxon z  7.88  SIG
+    vs hat_off      n=100 mean +0.5733 dB wins  84/100  sign-p 2.6e-12  paired-t +9.22 (p 0.0e+00)  Wilcoxon z  7.32  SIG
+    vs rcan_off     n=100 mean +0.3176 dB wins  85/100  sign-p 4.8e-13  paired-t +9.25 (p 0.0e+00)  Wilcoxon z  7.40  SIG
+    vs rdn_off      n=100 mean +0.1855 dB wins  78/100  sign-p 1.6e-08  paired-t +6.30 (p 2.9e-10)  Wilcoxon z  5.86  SIG
+    vs srformer_off n=100 mean +0.1675 dB wins  76/100  sign-p 1.8e-07  paired-t +6.36 (p 2.0e-10)  Wilcoxon z  5.91  SIG
+    vs swinir_off   n=100 mean +0.1423 dB wins  67/100  sign-p 8.7e-04  paired-t +4.69 (p 2.7e-06)  Wilcoxon z  4.87  SIG
+    vs vdsr_off     n=100 mean +0.4884 dB wins  87/100  sign-p 1.3e-14  paired-t +9.71 (p 0.0e+00)  Wilcoxon z  7.67  SIG
+  [TTA] reference = OURS
+    vs edsr_off     n=100 mean +0.8762 dB wins  93/100  sign-p 2.7e-20  paired-t +12.24 (p 0.0e+00)  Wilcoxon z  8.21  SIG
+    vs hat_off      n=100 mean +0.8131 dB wins  87/100  sign-p 1.3e-14  paired-t +10.96 (p 0.0e+00)  Wilcoxon z  7.93  SIG
+    vs rcan_off     n=100 mean +0.5575 dB wins  92/100  sign-p 3.2e-19  paired-t +11.62 (p 0.0e+00)  Wilcoxon z  8.24  SIG
+    vs rdn_off      n=100 mean +0.4253 dB wins  87/100  sign-p 1.3e-14  paired-t +10.68 (p 0.0e+00)  Wilcoxon z  7.80  SIG
+    vs srformer_off n=100 mean +0.4073 dB wins  91/100  sign-p 3.3e-18  paired-t +12.42 (p 0.0e+00)  Wilcoxon z  8.08  SIG
+    vs swinir_off   n=100 mean +0.3821 dB wins  87/100  sign-p 1.3e-14  paired-t +10.33 (p 0.0e+00)  Wilcoxon z  7.78  SIG
+    vs unet_ctrl    n=100 mean +0.2398 dB wins  81/100  sign-p 2.7e-10  paired-t +9.04 (p 0.0e+00)  Wilcoxon z  7.01  SIG
+    vs vdsr_off     n=100 mean +0.7282 dB wins  92/100  sign-p 3.2e-19  paired-t +11.79 (p 0.0e+00)  Wilcoxon z  8.17  SIG
+rcan_off                       | TTA            | pad=16  Y=33.8488 SSIM=0.92081 MUSIQ= 53.95 MANIQA=0.33449
+rdn_off                        | no-TTA         | pad=16  Y=33.9061 SSIM=0.92179 MUSIQ= 54.83 MANIQA=0.33954
+rdn_off                        | TTA            | pad=16  Y=33.9810 SSIM=0.92266 MUSIQ= 54.74 MANIQA=0.34090
+srformer_off                   | no-TTA         | pad=16  Y=33.8724 SSIM=0.92365 MUSIQ= 54.68 MANIQA=0.33907
+srformer_off                   | TTA            | pad=16  Y=33.9989 SSIM=0.92450 MUSIQ= 54.67 MANIQA=0.33984
+swinir_off                     | no-TTA         | pad=16  Y=33.9707 SSIM=0.92242 MUSIQ= 54.59 MANIQA=0.33782
+swinir_off                     | TTA            | pad=16  Y=34.0241 SSIM=0.92298 MUSIQ= 54.57 MANIQA=0.33873
+unet_ctrl                      | no-TTA         | pad=16  Y=34.0339 SSIM=0.92398 MUSIQ= 54.96 MANIQA=0.33991
+unet_ctrl                      | TTA            | pad=16  Y=34.1664 SSIM=0.92525 MUSIQ= 54.91 MANIQA=0.34147
+vdsr_off                       | no-TTA         | pad=16  Y=33.6205 SSIM=0.91675 MUSIQ= 52.91 MANIQA=0.31747
+vdsr_off                       | TTA            | pad=16  Y=33.6780 SSIM=0.91755 MUSIQ= 52.85 MANIQA=0.31992
+===== earlier pre-upsampling VARIANT arms (separate, labelled block) =====
+edsr_x2                        | no-TTA         | pad=8   Y=33.5953 SSIM=0.91666 MUSIQ= 53.14 MANIQA=0.32726   <-- pad!=16
+edsr_x2                        | TTA            | pad=8   Y=33.6357 SSIM=0.91727 MUSIQ= 53.14 MANIQA=0.32907   <-- pad!=16
+rcan_x2                        | no-TTA         | pad=8   Y=33.8274 SSIM=0.92024 MUSIQ= 54.47 MANIQA=0.33665   <-- pad!=16
+rcan_x2                        | TTA            | pad=8   Y=33.9100 SSIM=0.92122 MUSIQ= 54.40 MANIQA=0.33838   <-- pad!=16
+rrdb_x2                        | no-TTA         | pad=8   Y=33.6583 SSIM=0.91780 MUSIQ= 53.56 MANIQA=0.33050   <-- pad!=16
+rrdb_x2                        | TTA            | pad=8   Y=33.7077 SSIM=0.91851 MUSIQ= 53.48 MANIQA=0.33234   <-- pad!=16
+srresnet_x2                    | no-TTA         | pad=8   Y=31.4061 SSIM=0.88989 MUSIQ= 40.73 MANIQA=0.26553   <-- pad!=16
+srresnet_x2                    | TTA            | pad=8   Y=31.6546 SSIM=0.89167 MUSIQ= 41.28 MANIQA=0.27053   <-- pad!=16
+
+==================== OFFICIAL-BASELINE CAMPAIGN DONE  [10-03 01:03:32] ====================

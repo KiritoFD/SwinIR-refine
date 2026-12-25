@@ -3,7 +3,21 @@
 *.sh text eol=lf
 *.py text eol=lf
 *.md text eol=lf
+/.gitattributes text eol=lf
+/.gitignore text eol=lf
+/LICENSE text eol=lf
 *.slide text eol=lf
 *.json text eol=lf
+*.jsonl text eol=lf
+*.tex text eol=lf
+*.txt text eol=lf
+*.csv text eol=lf
+docs/SHA256SUMS text eol=lf
+*.npz binary
+*.zip binary
+*.png binary
+*.pdf binary
+*.docx binary
+*.pptx binary
 *.ps1 text eol=crlf
 *.bat text eol=crlf

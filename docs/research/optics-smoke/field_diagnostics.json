@@ -1,0 +1,40 @@
+{
+  "split": "train",
+  "scale": 2,
+  "n_pairs": 6,
+  "per_camera": {
+    "Canon": {
+      "n": 6,
+      "shift_mag_mean": 0.336294487118721,
+      "shift_mag_p90": 0.3535533845424652,
+      "shift_mag_max": 0.3535533845424652,
+      "quality_mean": 0.026010749551157158,
+      "quality_p10": 0.01891517359763384,
+      "bin_err_mean": [
+        0.03073852400605877,
+        0.0296847481901447,
+        0.026297699039181072
+      ],
+      "photo_reject_frac": 0.16936548550923666
+    }
+  },
+  "overall": {
+    "n": 6,
+    "shift_mag_mean": 0.336294487118721,
+    "shift_mag_p90": 0.3535533845424652,
+    "shift_mag_max": 0.3535533845424652,
+    "quality_mean": 0.026010749551157158,
+    "quality_p10": 0.01891517359763384,
+    "bin_err_mean": [
+      0.03073852400605877,
+      0.0296847481901447,
+      0.026297699039181072
+    ],
+    "photo_reject_frac": 0.16936548550923666
+  },
+  "interpretation": {
+    "bin_err": "mean |bicubic(LR_up) - HR| in centre / mid / edge. NOTE: a DECREASING profile is the common case on RealSR -- the far field of these crops is flatter, so the absolute residual is lower there. Only compare the SHAPE across calibration rungs; the absolute level conflates blur with content.",
+    "quality": "post-registration |warp(HR) - LR_up|; lower is better",
+    "shift_mag": "residual shift in HR px after best whole-patch alignment. RealSR pairs are captured and cropped to be aligned, so a small, tightly clustered value (e.g. ~0.25 px for every pair) is expected and means the warp term has little to model. A heavy tail means some pairs are genuinely off."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "E1_swinir_light",
+  "arch": "swinir",
+  "model_size": "light",
+  "params_m": 0.61,
+  "best_psnr": 30.43,
+  "best_ssim": 0.8652,
+  "steps": 4000,
+  "note": "SwinIR-light official 0.61M, L1, under-capacity baseline"
+}
